@@ -1,5 +1,6 @@
 .env
 publish/
+.l2-publish/
 node_modules/
 __pycache__/
 *.pyc

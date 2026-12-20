@@ -7,7 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { webkit } from "playwright";
 
 import {
-  BASE_PUBLISH,
+  TEST_PUBLISH,
   METRIC_LABELS,
   METRICS,
   buildPublish,
@@ -33,7 +33,7 @@ let baseUrl;
 
 before(async () => {
   buildPublish();
-  server = await startServer(BASE_PUBLISH);
+  server = await startServer(TEST_PUBLISH);
   baseUrl = server.baseUrl;
   browser = await launchChromium();
 });

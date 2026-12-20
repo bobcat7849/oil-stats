@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import {
-  BASE_PUBLISH,
+  TEST_PUBLISH,
   METRIC_LABELS,
   METRICS,
   baseCsv,
@@ -30,7 +30,7 @@ let baseUrl;
 
 before(async () => {
   buildPublish();
-  baseServer = await startServer(BASE_PUBLISH);
+  baseServer = await startServer(TEST_PUBLISH);
   baseUrl = baseServer.baseUrl;
   browser = await launchChromium();
 });
@@ -1116,7 +1116,7 @@ test("TD-T10-01 Erstanfrage lädt alle vier Slices; kein obsoletes Bedienelement
       "data/import.json",
       "data/export.json",
     ]) {
-      volume += fs.statSync(path.join(BASE_PUBLISH, relative)).size;
+      volume += fs.statSync(path.join(TEST_PUBLISH, relative)).size;
     }
     assert.ok(volume <= 1.5 * 1024 * 1024, `Erstvolumen zu groß: ${volume} Bytes`);
 
@@ -1305,11 +1305,11 @@ test("TD-T8-05 Seitenquellen same-origin, Chart.js lokal mit Version", async () 
     assert.deepEqual(blocked, []);
     const paths = requestPaths(requests, baseUrl);
     assert.ok(paths.includes("/lib/chart.umd.min.js"));
-    const html = fs.readFileSync(path.join(BASE_PUBLISH, "index.html"), "utf8");
+    const html = fs.readFileSync(path.join(TEST_PUBLISH, "index.html"), "utf8");
     assert.ok(!/cdn\./i.test(html));
     assert.ok(!/https?:\/\/[^"']*\.js/.test(html));
     const chartSource = fs.readFileSync(
-      path.join(BASE_PUBLISH, "lib", "chart.umd.min.js"),
+      path.join(TEST_PUBLISH, "lib", "chart.umd.min.js"),
       "utf8",
     );
     assert.match(chartSource.slice(0, 300), /Chart\.js v4/);

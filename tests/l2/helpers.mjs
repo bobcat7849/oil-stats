@@ -9,7 +9,7 @@ import { chromium } from "playwright";
 export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const BASE_OWID = path.join(ROOT, "tests", "fixtures", "owid_min.csv");
 export const BASE_COMTRADE = path.join(ROOT, "tests", "fixtures", "comtrade");
-export const BASE_PUBLISH = path.join(ROOT, "publish");
+export const TEST_PUBLISH = path.join(ROOT, ".l2-publish");
 
 export const METRICS = ["production", "consumption", "import", "export"];
 export const METRIC_LABELS = {
@@ -67,7 +67,7 @@ function runFixtureBuild({ csvContent = null, outDir, comtradeFixtureDir = BASE_
 
 export function buildPublish({
   csvContent = null,
-  outDir = BASE_PUBLISH,
+  outDir = TEST_PUBLISH,
   comtradeFixtureDir = BASE_COMTRADE,
 } = {}) {
   return runFixtureBuild({ csvContent, outDir, comtradeFixtureDir });
