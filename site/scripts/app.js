@@ -298,6 +298,7 @@ function renderCharts() {
   if (!windowRange) return;
   const { start, end } = windowRange;
   const labels = selectedLabels();
+  const unit = unitLabel(state.unit);
   for (const metric of METRICS) {
     const chart = state.charts.get(metric);
     if (!chart) continue;
@@ -310,7 +311,9 @@ function renderCharts() {
       startYear: start,
       endYear: end,
     });
-    chart.options.scales.y.title.text = `${METRIC_LABELS[metric]} (${unitLabel(state.unit)})`;
+    // chart.js kennt keinen Titel-Parameter; der Achsentitel-Override braucht
+    // daher ein zweites update("none") (bei der nächsten chart.js-Berührung vorsehen).
+    chart.options.scales.y.title.text = `${METRIC_LABELS[metric]} (${unit})`;
     chart.update("none");
     const hasData = chart.data.datasets.some((dataset) =>
       dataset.data.some((value) => value !== null && value !== undefined),
@@ -321,18 +324,15 @@ function renderCharts() {
     if (canvas) {
       canvas.setAttribute(
         "aria-label",
-        `Liniendiagramm: ${METRIC_LABELS[metric]} in ${unitLabel(state.unit)} von ${start} bis ${end} für ${labels.join(", ")}${hasData ? "" : " (keine Daten vorhanden)"}.`,
+        `Liniendiagramm: ${METRIC_LABELS[metric]} in ${unit} von ${start} bis ${end} für ${labels.join(", ")}${hasData ? "" : " (keine Daten vorhanden)"}.`,
       );
     }
   }
-  renderChartTables();
+  renderChartTables(windowRange, labels);
 }
 
-function renderChartTables() {
-  const windowRange = windowYears();
-  if (!windowRange) return;
+function renderChartTables(windowRange, labels) {
   const { start, end } = windowRange;
-  const labels = selectedLabels();
   const unit = unitLabel(state.unit);
   for (const metric of METRICS) {
     const table = elements.chartTables.get(metric);

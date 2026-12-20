@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -9,6 +10,14 @@ export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const BASE_OWID = path.join(ROOT, "tests", "fixtures", "owid_min.csv");
 export const BASE_COMTRADE = path.join(ROOT, "tests", "fixtures", "comtrade");
 export const BASE_PUBLISH = path.join(ROOT, "publish");
+
+export const METRICS = ["production", "consumption", "import", "export"];
+export const METRIC_LABELS = {
+  production: "Ölproduktion",
+  consumption: "Ölverbrauch",
+  import: "Ölimport",
+  export: "Ölexport",
+};
 
 export function baseCsv() {
   return fs.readFileSync(BASE_OWID, "utf8");
@@ -247,6 +256,33 @@ export async function chartTableRows(page, metric = "production") {
     rows.map((row) =>
       Array.from(row.cells).map((cell) => cell.textContent.replace(/\s+/g, " ").trim()),
     ),
+  );
+}
+
+export async function selectOnly(page, name) {
+  const pressed = await page
+    .locator(`#country-results .result-item[data-name="${name}"]`)
+    .getAttribute("aria-pressed");
+  if (pressed !== "true") {
+    await page.locator(`#country-results .result-item[data-name="${name}"]`).click();
+  }
+  let guard = 0;
+  while (
+    (await page.locator("#selected-countries .selected-chip").count()) > 1 &&
+    guard < 30
+  ) {
+    guard += 1;
+    const labels = await page.$$eval("#selected-countries .chip-remove", (buttons) =>
+      buttons.map((button) => button.getAttribute("aria-label")),
+    );
+    const targetLabel = labels.find((label) => !label.startsWith(`${name} entfernen`));
+    if (!targetLabel) break;
+    await page.locator(`#selected-countries .chip-remove[aria-label="${targetLabel}"]`).click();
+  }
+  assert.equal(await page.locator("#selected-countries .selected-chip").count(), 1);
+  assert.match(
+    await page.locator("#selected-countries .selected-chip").textContent(),
+    new RegExp(name),
   );
 }
 

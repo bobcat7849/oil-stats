@@ -7,6 +7,8 @@ import path from "node:path";
 
 import {
   BASE_PUBLISH,
+  METRIC_LABELS,
+  METRICS,
   baseCsv,
   buildCustomPublish,
   buildPublish,
@@ -14,20 +16,13 @@ import {
   launchChromium,
   openPage,
   requestPaths,
+  selectOnly,
   selectPeriod,
   selectYear,
   startServer,
   tableRows,
   tooltipAt,
 } from "./helpers.mjs";
-
-const METRICS = ["production", "consumption", "import", "export"];
-const METRIC_LABELS = {
-  production: "Ölproduktion",
-  consumption: "Ölverbrauch",
-  import: "Ölimport",
-  export: "Ölexport",
-};
 
 let browser;
 let baseServer;
@@ -91,33 +86,6 @@ async function ensureSelection(page, names) {
   }
   const result = await selectedNames(page);
   assert.deepEqual([...result].sort(), [...names].sort());
-}
-
-async function selectOnly(page, name) {
-  const pressed = await page
-    .locator(`#country-results .result-item[data-name="${name}"]`)
-    .getAttribute("aria-pressed");
-  if (pressed !== "true") {
-    await page.locator(`#country-results .result-item[data-name="${name}"]`).click();
-  }
-  let guard = 0;
-  while (
-    (await page.locator("#selected-countries .selected-chip").count()) > 1 &&
-    guard < 30
-  ) {
-    guard += 1;
-    const labels = await page.$$eval("#selected-countries .chip-remove", (buttons) =>
-      buttons.map((button) => button.getAttribute("aria-label")),
-    );
-    const targetLabel = labels.find((label) => !label.startsWith(`${name} entfernen`));
-    if (!targetLabel) break;
-    await page.locator(`#selected-countries .chip-remove[aria-label="${targetLabel}"]`).click();
-  }
-  assert.equal(await page.locator("#selected-countries .selected-chip").count(), 1);
-  assert.match(
-    await page.locator("#selected-countries .selected-chip").textContent(),
-    new RegExp(name),
-  );
 }
 
 function dataset(info, label) {
@@ -874,6 +842,7 @@ test("TD-T5-06 Tabellensemantik und aria-sort", async () => {
 test("TD-T5-07 Leerzellen: «–»/«keine Daten», sortieren ans Ende", async () => {
   await withPage(async ({ page }) => {
     await selectYear(page, 2020);
+    await ensureSelection(page, ["Germany", "France", "Kosovo", "Europe"]);
     const rowsBefore = await tableRows(page);
     const kosovoBefore = rowsBefore.find((row) => row[0].startsWith("Kosovo"));
     assert.ok(kosovoBefore, "Kosovo fehlt in der Tabelle");
@@ -881,6 +850,10 @@ test("TD-T5-07 Leerzellen: «–»/«keine Daten», sortieren ans Ende", async (
     assert.equal(kosovoBefore[2], "8.600");
     assert.equal(kosovoBefore[3], "– keine Daten");
     assert.equal(kosovoBefore[4], "– keine Daten");
+    const europeBefore = rowsBefore.find((row) => row[0].startsWith("Europe"));
+    assert.ok(europeBefore, "Europe fehlt in der Tabelle");
+    assert.equal(europeBefore[3], "– keine Daten");
+    assert.equal(europeBefore[4], "– keine Daten");
 
     const kosovoCell = await page.evaluate(() => {
       const row = Array.from(document.querySelectorAll("#comparison-body tr")).find(
@@ -918,8 +891,11 @@ test("TD-T5-07 Leerzellen: «–»/«keine Daten», sortieren ans Ende", async (
       const emptyNamesDesc = rows
         .filter((row) => row[cellIndex].includes("keine Daten"))
         .map((row) => row[0].replace(/\s*Region$/, ""));
-      assert.ok(emptyNamesDesc.includes("Kosovo"), `${column} absteigend`);
-      assert.deepEqual(emptyNamesDesc, [...emptyNamesDesc].sort());
+      assert.deepEqual(
+        emptyNamesDesc,
+        ["Europe", "Kosovo"],
+        `${column} absteigend: Leerwerte alphabetisch am Ende`,
+      );
       const firstEmpty = rows.findIndex((row) => row[cellIndex].includes("keine Daten"));
       assert.ok(rows.slice(firstEmpty).every((row) => row[cellIndex].includes("keine Daten")));
 
@@ -928,8 +904,11 @@ test("TD-T5-07 Leerzellen: «–»/«keine Daten», sortieren ans Ende", async (
       const emptyNamesAsc = rows
         .filter((row) => row[cellIndex].includes("keine Daten"))
         .map((row) => row[0].replace(/\s*Region$/, ""));
-      assert.ok(emptyNamesAsc.includes("Kosovo"), `${column} aufsteigend`);
-      assert.deepEqual(emptyNamesAsc, [...emptyNamesAsc].sort());
+      assert.deepEqual(
+        emptyNamesAsc,
+        ["Europe", "Kosovo"],
+        `${column} aufsteigend: Leerwerte alphabetisch am Ende`,
+      );
       const firstEmptyAsc = rows.findIndex((row) => row[cellIndex].includes("keine Daten"));
       assert.ok(rows.slice(firstEmptyAsc).every((row) => row[cellIndex].includes("keine Daten")));
       const kosovoRow = rows.find((row) => row[0].startsWith("Kosovo"));
@@ -1126,6 +1105,10 @@ test("TD-T10-01 Erstanfrage lädt alle vier Slices; kein obsoletes Bedienelement
     for (const relative of [
       "index.html",
       "styles/main.css",
+      "lib/chart.umd.min.js",
+      "scripts/app.js",
+      "scripts/chart.js",
+      "scripts/data.js",
       "data/countries.json",
       "data/metadata.json",
       "data/production.json",

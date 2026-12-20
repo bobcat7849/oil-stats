@@ -8,24 +8,20 @@ import { webkit } from "playwright";
 
 import {
   BASE_PUBLISH,
+  METRIC_LABELS,
+  METRICS,
   buildPublish,
   chartInfo,
   chartTableRows,
   launchChromium,
   openPage,
+  selectOnly,
   selectPeriod,
   selectYear,
   startServer,
   tableRows,
 } from "./helpers.mjs";
 
-const METRICS = ["production", "consumption", "import", "export"];
-const METRIC_LABELS = {
-  production: "Ölproduktion",
-  consumption: "Ölverbrauch",
-  import: "Ölimport",
-  export: "Ölexport",
-};
 const deFormat = new Intl.NumberFormat("de-DE", {
   maximumFractionDigits: 1,
   minimumFractionDigits: 0,
@@ -60,29 +56,6 @@ async function analyzeAxe(page) {
   return new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
-}
-
-async function selectOnly(page, name) {
-  const pressed = await page
-    .locator(`#country-results .result-item[data-name="${name}"]`)
-    .getAttribute("aria-pressed");
-  if (pressed !== "true") {
-    await page.locator(`#country-results .result-item[data-name="${name}"]`).click();
-  }
-  let guard = 0;
-  while (
-    (await page.locator("#selected-countries .selected-chip").count()) > 1 &&
-    guard < 30
-  ) {
-    guard += 1;
-    const labels = await page.$$eval("#selected-countries .chip-remove", (buttons) =>
-      buttons.map((button) => button.getAttribute("aria-label")),
-    );
-    const targetLabel = labels.find((label) => !label.startsWith(`${name} entfernen`));
-    if (!targetLabel) break;
-    await page.locator(`#selected-countries .chip-remove[aria-label="${targetLabel}"]`).click();
-  }
-  assert.equal(await page.locator("#selected-countries .selected-chip").count(), 1);
 }
 
 async function setState(page, { unit = "tonnes", period = "100", empty = false } = {}) {
