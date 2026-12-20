@@ -25,7 +25,7 @@ process.on("exit", () => {
   }
 });
 
-function runFixtureBuild({ csvContent = null, outDir }) {
+function runFixtureBuild({ csvContent = null, outDir, comtradeFixtureDir = BASE_COMTRADE }) {
   let csvPath = BASE_OWID;
   if (csvContent !== null) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "oilstats-l2-"));
@@ -42,7 +42,7 @@ function runFixtureBuild({ csvContent = null, outDir }) {
       "--owid-csv",
       csvPath,
       "--comtrade-fixture-dir",
-      BASE_COMTRADE,
+      comtradeFixtureDir,
       "--out-dir",
       outDir,
       "--dotenv-path",
@@ -56,15 +56,33 @@ function runFixtureBuild({ csvContent = null, outDir }) {
   return outDir;
 }
 
-export function buildPublish({ csvContent = null, outDir = BASE_PUBLISH } = {}) {
-  return runFixtureBuild({ csvContent, outDir });
+export function buildPublish({
+  csvContent = null,
+  outDir = BASE_PUBLISH,
+  comtradeFixtureDir = BASE_COMTRADE,
+} = {}) {
+  return runFixtureBuild({ csvContent, outDir, comtradeFixtureDir });
 }
 
-export async function buildCustomPublish(csvContent) {
+export async function buildCustomPublish(csvContent, { transformComtrade = null } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "oilstats-l2-"));
   tempDirs.push(tmp);
   const outDir = path.join(tmp, "publish");
-  runFixtureBuild({ csvContent, outDir });
+  let comtradeFixtureDir = BASE_COMTRADE;
+  if (transformComtrade) {
+    comtradeFixtureDir = path.join(tmp, "comtrade");
+    fs.mkdirSync(comtradeFixtureDir, { recursive: true });
+    for (const name of fs.readdirSync(BASE_COMTRADE)) {
+      fs.copyFileSync(path.join(BASE_COMTRADE, name), path.join(comtradeFixtureDir, name));
+    }
+    for (const flow of ["import", "export"]) {
+      const filePath = path.join(comtradeFixtureDir, `data-${flow}.json`);
+      const payload = JSON.parse(fs.readFileSync(filePath, "utf8"));
+      transformComtrade(payload, flow);
+      fs.writeFileSync(filePath, JSON.stringify(payload), "utf8");
+    }
+  }
+  runFixtureBuild({ csvContent, outDir, comtradeFixtureDir });
   return { outDir, tmp };
 }
 
@@ -193,10 +211,10 @@ export function requestPaths(requests, baseUrl) {
     .filter((item) => Boolean(item));
 }
 
-export async function chartInfo(page) {
-  return page.evaluate(() => {
-    const canvas = document.getElementById("chart");
-    const chart = Chart.getChart(canvas);
+export async function chartInfo(page, metric = "production") {
+  return page.evaluate((metricName) => {
+    const canvas = document.getElementById(`chart-${metricName}`);
+    const chart = canvas ? Chart.getChart(canvas) : null;
     if (!chart) {
       return null;
     }
@@ -206,13 +224,14 @@ export async function chartInfo(page) {
         label: dataset.label,
         data: dataset.data.slice(),
         spanGaps: dataset.spanGaps,
+        borderColor: dataset.borderColor,
       })),
       xTitle: chart.options.scales.x.title.text,
       yTitle: chart.options.scales.y.title.text,
       ariaLabel: canvas.getAttribute("aria-label"),
       role: canvas.getAttribute("role"),
     };
-  });
+  }, metric);
 }
 
 export async function tableRows(page) {
@@ -223,18 +242,11 @@ export async function tableRows(page) {
   );
 }
 
-export async function top10Rows(page) {
-  return page.$$eval("#top10-list li", (items) =>
-    items.map((item) => item.textContent.replace(/\s+/g, " ").trim()),
-  );
-}
-
-export async function waitMetricActive(page, metric) {
-  await page.waitForFunction(
-    (m) =>
-      document.querySelector(`.metric-tab[data-metric="${m}"]`)?.getAttribute("aria-pressed") ===
-      "true",
-    metric,
+export async function chartTableRows(page, metric = "production") {
+  return page.$$eval(`#chart-table-${metric} tbody tr`, (rows) =>
+    rows.map((row) =>
+      Array.from(row.cells).map((cell) => cell.textContent.replace(/\s+/g, " ").trim()),
+    ),
   );
 }
 
@@ -242,14 +254,27 @@ export async function selectYear(page, year) {
   await page.selectOption("#year-select", String(year));
 }
 
-export async function tooltipAt(page, datasetLabel, year) {
-  await page.locator("#chart").scrollIntoViewIfNeeded();
+export async function selectPeriod(page, option) {
+  const match = String(option).match(/\d+/);
+  if (!match) {
+    throw new Error(`Ungültige Zeitraum-Option: ${option}`);
+  }
+  await page.selectOption("#period-select", match[0]);
+}
+
+export async function tooltipAt(page, metric, datasetLabel, year) {
+  const canvasId = `chart-${metric}`;
+  await page.locator(`#${canvasId}`).scrollIntoViewIfNeeded();
   await page.waitForTimeout(50);
   const point = await page.evaluate(
-    ([label, targetYear]) => {
-      const chart = Chart.getChart(document.getElementById("chart"));
+    ([canvasIdValue, label, targetYear]) => {
+      const canvas = document.getElementById(canvasIdValue);
+      const chart = canvas ? Chart.getChart(canvas) : null;
+      if (!chart) {
+        return null;
+      }
       const datasetIndex = chart.data.datasets.findIndex((item) => item.label === label);
-      const index = chart.data.labels.indexOf(targetYear);
+      const index = chart.data.labels.indexOf(Number(targetYear));
       if (datasetIndex < 0 || index < 0) {
         return null;
       }
@@ -257,41 +282,29 @@ export async function tooltipAt(page, datasetLabel, year) {
       if (!element) {
         return null;
       }
-      const rect = chart.canvas.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       return {
         x: rect.left + element.x * (rect.width / chart.width),
         y: rect.top + element.y * (rect.height / chart.height),
-        debug: {
-          ex: element.x,
-          ey: element.y,
-          cw: chart.width,
-          ch: chart.height,
-          rw: rect.width,
-          rh: rect.height,
-        },
       };
     },
-    [datasetLabel, year],
+    [canvasId, datasetLabel, year],
   );
   if (!point) {
     return null;
   }
   await page.mouse.move(point.x, point.y);
   await page.waitForTimeout(150);
-  const result = await page.evaluate(() => {
-    const chart = Chart.getChart(document.getElementById("chart"));
-    const tooltip = chart.tooltip;
+  const result = await page.evaluate((canvasIdValue) => {
+    const canvas = document.getElementById(canvasIdValue);
+    const chart = canvas ? Chart.getChart(canvas) : null;
+    const tooltip = chart?.tooltip;
     return {
-      title: (tooltip.title || []).join(" "),
-      lines: (tooltip.body || []).flatMap((item) => item.lines).join(" | "),
-      opacity: tooltip.opacity,
+      title: (tooltip?.title || []).join(" "),
+      lines: (tooltip?.body || []).flatMap((item) => item.lines).join(" | "),
+      opacity: tooltip?.opacity ?? 0,
     };
-  });
+  }, canvasId);
   result.point = point;
   return result;
-}
-
-export async function setPeriod(page, start, end) {
-  await page.fill("#start-year", String(start));
-  await page.fill("#end-year", String(end));
 }

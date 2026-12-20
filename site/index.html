@@ -16,16 +16,7 @@
   </header>
 
   <main id="main">
-    <section class="panel" aria-labelledby="metric-heading">
-      <h2 id="metric-heading">Metrik</h2>
-      <div class="metric-tabs" role="group" aria-label="Metrik wählen">
-        <button type="button" class="metric-tab" data-metric="production" aria-pressed="true">Ölproduktion</button>
-        <button type="button" class="metric-tab" data-metric="consumption" aria-pressed="false">Ölverbrauch</button>
-        <button type="button" class="metric-tab" data-metric="import" aria-pressed="false">Ölimport</button>
-        <button type="button" class="metric-tab" data-metric="export" aria-pressed="false">Ölexport</button>
-      </div>
-      <p id="app-status" class="message" role="status" aria-live="polite"></p>
-    </section>
+    <p id="app-status" class="message" role="status" aria-live="polite"></p>
 
     <div class="controls-grid">
       <section class="panel" aria-labelledby="picker-heading">
@@ -44,18 +35,14 @@
 
       <section class="panel" aria-labelledby="period-heading">
         <h2 id="period-heading">Zeitraum und Anzeige</h2>
-        <div class="period-fields">
-          <div class="field">
-            <label for="start-year">Startjahr</label>
-            <input id="start-year" type="number" inputmode="numeric" step="1" aria-describedby="period-error">
-          </div>
-          <div class="field">
-            <label for="end-year">Endjahr</label>
-            <input id="end-year" type="number" inputmode="numeric" step="1" aria-describedby="period-error">
-          </div>
+        <div class="field">
+          <label for="period-select">Zeitraum</label>
+          <select id="period-select">
+            <option value="100" selected>100 Jahre</option>
+            <option value="50">50 Jahre</option>
+            <option value="25">25 Jahre</option>
+          </select>
         </div>
-        <p id="period-error" class="error-message" role="alert" hidden></p>
-
         <fieldset class="unit-fieldset">
           <legend>Anzeigeeinheit</legend>
           <label class="radio-label"><input type="radio" name="unit" value="tonnes" checked> Tonnen pro Jahr</label>
@@ -65,12 +52,48 @@
       </section>
     </div>
 
-    <section class="panel" aria-labelledby="chart-heading">
-      <h2 id="chart-heading">Verlauf</h2>
+    <section class="panel chart-panel" aria-labelledby="chart-production-heading">
+      <h2 id="chart-production-heading">Ölproduktion</h2>
       <div class="chart-container">
-        <canvas id="chart" role="img" aria-label="Liniendiagramm der Öl-Statistiken"></canvas>
+        <canvas id="chart-production" role="img" aria-label="Liniendiagramm der Ölproduktion"></canvas>
       </div>
-      <p id="chart-empty" class="hint" hidden>Keine Daten für die gewählte Auswahl im Zeitraum.</p>
+      <p id="chart-empty-production" class="hint" hidden>Keine Daten für die gewählte Auswahl im Zeitraum.</p>
+      <div class="visually-hidden">
+        <table id="chart-table-production"></table>
+      </div>
+    </section>
+
+    <section class="panel chart-panel" aria-labelledby="chart-consumption-heading">
+      <h2 id="chart-consumption-heading">Ölverbrauch</h2>
+      <div class="chart-container">
+        <canvas id="chart-consumption" role="img" aria-label="Liniendiagramm des Ölverbrauchs"></canvas>
+      </div>
+      <p id="chart-empty-consumption" class="hint" hidden>Keine Daten für die gewählte Auswahl im Zeitraum.</p>
+      <div class="visually-hidden">
+        <table id="chart-table-consumption"></table>
+      </div>
+    </section>
+
+    <section class="panel chart-panel" aria-labelledby="chart-import-heading">
+      <h2 id="chart-import-heading">Ölimport</h2>
+      <div class="chart-container">
+        <canvas id="chart-import" role="img" aria-label="Liniendiagramm der Ölimporte"></canvas>
+      </div>
+      <p id="chart-empty-import" class="hint" hidden>Keine Daten für die gewählte Auswahl im Zeitraum.</p>
+      <div class="visually-hidden">
+        <table id="chart-table-import"></table>
+      </div>
+    </section>
+
+    <section class="panel chart-panel" aria-labelledby="chart-export-heading">
+      <h2 id="chart-export-heading">Ölexport</h2>
+      <div class="chart-container">
+        <canvas id="chart-export" role="img" aria-label="Liniendiagramm der Ölexporte"></canvas>
+      </div>
+      <p id="chart-empty-export" class="hint" hidden>Keine Daten für die gewählte Auswahl im Zeitraum.</p>
+      <div class="visually-hidden">
+        <table id="chart-table-export"></table>
+      </div>
     </section>
 
     <section class="panel" aria-labelledby="table-heading">
@@ -86,12 +109,29 @@
           <caption id="table-caption">Vergleichstabelle</caption>
           <thead>
             <tr>
-              <th scope="col">Rang</th>
               <th scope="col">Land bzw. Region</th>
-              <th scope="col" id="value-header" aria-sort="descending">
-                <button id="sort-value" type="button" class="sort-button">
-                  <span id="sort-label">Wert</span>
-                  <span id="sort-indicator" aria-hidden="true">▼</span>
+              <th scope="col" id="header-production" aria-sort="descending">
+                <button id="sort-production" type="button" class="sort-button" data-metric="production">
+                  <span class="sort-label">Ölproduktion (Tonnen pro Jahr)</span>
+                  <span class="sort-indicator" aria-hidden="true">▼</span>
+                </button>
+              </th>
+              <th scope="col" id="header-consumption" aria-sort="none">
+                <button id="sort-consumption" type="button" class="sort-button" data-metric="consumption">
+                  <span class="sort-label">Ölverbrauch (Tonnen pro Jahr)</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" id="header-import" aria-sort="none">
+                <button id="sort-import" type="button" class="sort-button" data-metric="import">
+                  <span class="sort-label">Ölimport (Tonnen pro Jahr)</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" id="header-export" aria-sort="none">
+                <button id="sort-export" type="button" class="sort-button" data-metric="export">
+                  <span class="sort-label">Ölexport (Tonnen pro Jahr)</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
                 </button>
               </th>
             </tr>
@@ -99,12 +139,6 @@
           <tbody id="comparison-body"></tbody>
         </table>
       </div>
-    </section>
-
-    <section class="panel" aria-labelledby="top10-heading">
-      <h2 id="top10-heading">Top-10-Länder</h2>
-      <p id="top10-caption" class="hint"></p>
-      <ol id="top10-list" class="top10-list"></ol>
     </section>
   </main>
 
