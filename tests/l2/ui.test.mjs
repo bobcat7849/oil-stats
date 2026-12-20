@@ -676,7 +676,43 @@ test("TD-T5-06 Tabellensemantik", async () => {
   });
 });
 
-test("TD-T9-11 Vier Metriken, Slices lazy geladen", async () => {
+test("TD-T9-11 Kosovo: Handel-Lücke, OWID sichtbar", async () => {
+  await withPage(async ({ page }) => {
+    let info = await chartInfo(page);
+    let kosovo = info.datasets.find((dataset) => dataset.label === "Kosovo");
+    assert.ok(kosovo, "Kosovo fehlt in Ölproduktion");
+    assert.notEqual(kosovo.data[info.labels.indexOf(2020)], null);
+
+    await page.click('.metric-tab[data-metric="consumption"]');
+    await waitMetricActive(page, "consumption");
+    info = await chartInfo(page);
+    kosovo = info.datasets.find((dataset) => dataset.label === "Kosovo");
+    assert.ok(kosovo, "Kosovo fehlt in Ölverbrauch");
+    assert.notEqual(kosovo.data[info.labels.indexOf(2020)], null);
+
+    for (const metric of ["import", "export"]) {
+      await page.click(`.metric-tab[data-metric="${metric}"]`);
+      await waitMetricActive(page, metric);
+      const status = await page.textContent("#app-status");
+      assert.doesNotMatch(status || "", /Fehler/);
+      info = await chartInfo(page);
+      kosovo = info.datasets.find((dataset) => dataset.label === "Kosovo");
+      assert.ok(kosovo, `Kosovo-Datensatz fehlt in ${metric}`);
+      assert.ok(
+        kosovo.data.every((value) => value === null),
+        `Kosovo-Handelsserie muss in ${metric} als Lücke null bleiben`,
+      );
+      await selectYear(page, 2020);
+      const rows = await tableRows(page);
+      assert.ok(
+        !rows.some((row) => row[1].startsWith("Kosovo")),
+        `Kosovo darf in ${metric} nicht in der Tabelle stehen`,
+      );
+    }
+  });
+});
+
+test("TD-T9-15 Vier Metriken, Slices lazy geladen", async () => {
   await withPage(async ({ page, requests }) => {
     const count = (name) =>
       requests.filter((url) => url.endsWith(`/data/${name}.json`)).length;
@@ -718,7 +754,7 @@ test("TD-T9-11 Vier Metriken, Slices lazy geladen", async () => {
   });
 });
 
-test("TD-T9-12 Anzeige t → Barrel für beide Handels-Slices", async () => {
+test("TD-T9-16 Anzeige t → Barrel für beide Handels-Slices", async () => {
   await withPage(async ({ page }) => {
     await page.click('.metric-tab[data-metric="export"]');
     await waitMetricActive(page, "export");
@@ -765,7 +801,7 @@ test("TD-T9-12 Anzeige t → Barrel für beide Handels-Slices", async () => {
   });
 });
 
-test("TD-T9-13 Quellenausweis und Rohöl-Hinweis", async () => {
+test("TD-T9-17 Quellenausweis und Rohöl-Hinweis", async () => {
   await withPage(async ({ page }) => {
     const footerText = (await page.textContent("#sources")).replace(/\s+/g, " ").trim();
     assert.match(footerText, /Our World in Data, CC BY 4\.0/);

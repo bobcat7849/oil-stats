@@ -11,14 +11,31 @@ import tempfile
 import unittest
 import urllib.parse
 from pathlib import Path
+from typing import Self
 from unittest import mock
 
-from support import OWID_FIXTURE, ROOT
+from support import COMTRADE_FIXTURE_DIR, OWID_FIXTURE, ROOT
 
 from oilstats.build import build_project
 from oilstats.config import load_dotenv
 
 LEGACY_KEY_NAME = "EIA" + "_API_KEY"
+REPORTERS = (COMTRADE_FIXTURE_DIR / "reporters.json").read_bytes()
+
+
+class _FakeResponse:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    def read(self) -> bytes:
+        return self._payload
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_args: object) -> bool:
+        return False
+
 
 EXCLUDED_DIRS = {".git", "publish", "node_modules", "__pycache__", ".venv", "docs"}
 TEXT_EXTENSIONS = {
@@ -141,11 +158,16 @@ class TSHygieneTests(unittest.TestCase):
                 encoding="utf-8",
             )
             out = tmp / "out"
-            calls: list[str] = []
+            requests_seen: list[object] = []
 
-            def opener(url: str) -> bytes:
-                calls.append(url)
-                query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            def fake_urlopen(request: object, timeout: float = 0) -> _FakeResponse:
+                requests_seen.append(request)
+                full_url = request.full_url  # pyright: ignore[reportAttributeAccessIssue]
+                if urllib.parse.urlparse(full_url).path.endswith(
+                    "/files/v1/app/reference/Reporters.json"
+                ):
+                    return _FakeResponse(REPORTERS)
+                query = urllib.parse.parse_qs(urllib.parse.urlparse(full_url).query)
                 flow_code = query["flowCode"][0]
                 netwgt = 30554440.868 if flow_code == "X" else 12345678.9
                 payload = {
@@ -156,21 +178,27 @@ class TSHygieneTests(unittest.TestCase):
                             "refYear": 2020,
                             "period": "2020",
                             "reporterCode": 276,
-                            "reporterISO": "DEU",
+                            "reporterISO": None,
+                            "reporterDesc": None,
                             "partnerCode": 0,
+                            "customsCode": "C00",
                             "cmdCode": "2709",
                             "flowCode": flow_code,
+                            "classificationCode": "H6",
                             "netWgt": netwgt,
                             "primaryValue": 1000000,
                             "isAggregate": True,
                         }
                     ],
-                    "error": None,
                 }
-                return json.dumps(payload).encode("utf-8")
+                return _FakeResponse(json.dumps(payload).encode("utf-8"))
 
             with (
                 mock.patch.dict(os.environ, {}, clear=False),
+                mock.patch(
+                    "oilstats.sources.comtrade.urllib.request.urlopen",
+                    side_effect=fake_urlopen,
+                ),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
                 os.environ.pop("COMTRADE_SUBSCRIPTION_KEY", None)
@@ -178,12 +206,28 @@ class TSHygieneTests(unittest.TestCase):
                 build_project(
                     owid_csv=str(OWID_FIXTURE),
                     out_dir=out,
-                    comtrade_opener=opener,
                     dotenv_path=tmp / ".env",
                 )
                 self.assertNotIn(LEGACY_KEY_NAME, os.environ)
-            self.assertTrue(calls)
-            self.assertTrue(any(f"subscription-key={key}" in url for url in calls))
+            self.assertTrue(requests_seen)
+            data_requests = [
+                request
+                for request in requests_seen
+                if not urllib.parse.urlparse(
+                    request.full_url  # pyright: ignore[reportAttributeAccessIssue]
+                ).path.endswith("/files/v1/app/reference/Reporters.json")
+            ]
+            self.assertTrue(data_requests)
+            for request in data_requests:
+                headers = {
+                    name.lower(): value
+                    for name, value in request.header_items()  # pyright: ignore[reportAttributeAccessIssue]
+                }
+                self.assertEqual(headers.get("ocp-apim-subscription-key"), key)
+                self.assertNotIn(
+                    key,
+                    request.full_url,  # pyright: ignore[reportAttributeAccessIssue]
+                )
             self.assertFalse((out / ".env").exists())
             for path in out.rglob("*"):
                 if path.is_file():

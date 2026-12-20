@@ -99,13 +99,9 @@ REGION_NAMES = frozenset(
 )
 
 # Glossar "Land": Kosovo wird manuell gepflegt (kein iso_code in der OWID-CSV).
-# comtrade_reporter_code 383 und reporterISO "XKX" sind unbestätigte Annahmen
-# (ADR-006), beim ersten Live-Build zu verifizieren.
 KOSOVO = {
     "name": "Kosovo",
     "iso_code": "OWID_KOS",
-    "comtrade_reporter_code": "383",
-    "comtrade_iso_code": "XKX",
 }
 
 # Umrechnungsfaktoren (Glossar Umrechnungsfaktor, OQ-003, ADR-006).

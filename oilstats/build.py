@@ -98,6 +98,7 @@ def build_project(
     metadata_payload = build_metadata(
         owid_retrieved=retrieved,
         comtrade_retrieved=retrieved,
+        comtrade_reference_retrieved=retrieved,
         comtrade=comtrade,
     )
 
@@ -131,19 +132,45 @@ def build_project(
         f"Import: {len(slices['import'])}, Export: {len(slices['export'])})"
     )
     for metric in COMTRADE_FLOWS:
-        skipped_codes = comtrade.skipped_iso_codes.get(metric, [])
+        skipped_codes = comtrade.skipped_reporter_codes.get(metric, [])
         if skipped_codes:
             print(
-                f"Comtrade ({metric}): {len(skipped_codes)} Reporter-ISO(s) ohne "
-                f"OWID-Zuordnung übersprungen: {', '.join(skipped_codes)}"
+                f"Comtrade ({metric}): {len(skipped_codes)} Reporter-Code(s) ohne "
+                f"ISO-/OWID-Zuordnung übersprungen: {', '.join(skipped_codes)}"
             )
         else:
             print(
-                f"Comtrade ({metric}): 0 Reporter-ISOs ohne OWID-Zuordnung übersprungen"
+                f"Comtrade ({metric}): 0 Reporter-Codes ohne ISO-/OWID-Zuordnung "
+                "übersprungen"
             )
         print(
             f"Comtrade ({metric}): "
             f"{comtrade.skipped_missing_netwgt.get(metric, 0)} "
-            "Zeile(n) ohne netWgt übersprungen"
+            "Zeile(n) mit fehlendem netWgt verworfen"
+        )
+        print(
+            f"Comtrade ({metric}): "
+            f"{comtrade.skipped_gap_years.get(metric, 0)} "
+            "Land-Jahr mit fehlendem netWgt übersprungen"
+        )
+        print(
+            f"Comtrade ({metric}): "
+            f"{comtrade.skipped_other_mot.get(metric, 0)} "
+            "Zeile(n) anderer Transportregime (motCode) verworfen"
+        )
+        print(
+            f"Comtrade ({metric}): "
+            f"{comtrade.skipped_other_partner2.get(metric, 0)} "
+            "Zeile(n) mit partner2-Zerlegung verworfen"
+        )
+        print(
+            f"Comtrade ({metric}): "
+            f"{comtrade.skipped_non_c00.get(metric, 0)} "
+            "Zeile(n) ohne C00-Gesamtzeile (neueste Revision) verworfen"
+        )
+        print(
+            f"Comtrade ({metric}): "
+            f"{comtrade.skipped_no_revision.get(metric, 0)} "
+            "Zeile(n) ohne Klassifikationsrevision verworfen"
         )
     return comtrade

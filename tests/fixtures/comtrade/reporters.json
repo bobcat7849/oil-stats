@@ -1,0 +1,1538 @@
+[
+  {
+    "reporterCode": 1,
+    "reporterDesc": "Country 1",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAA"
+  },
+  {
+    "reporterCode": 2,
+    "reporterDesc": "Country 2",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAB"
+  },
+  {
+    "reporterCode": 3,
+    "reporterDesc": "Country 3",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAC"
+  },
+  {
+    "reporterCode": 4,
+    "reporterDesc": "Afghanistan",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFG"
+  },
+  {
+    "reporterCode": 5,
+    "reporterDesc": "Country 5",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAE"
+  },
+  {
+    "reporterCode": 6,
+    "reporterDesc": "Country 6",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAF"
+  },
+  {
+    "reporterCode": 7,
+    "reporterDesc": "Country 7",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAG"
+  },
+  {
+    "reporterCode": 8,
+    "reporterDesc": "Country 8",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAH"
+  },
+  {
+    "reporterCode": 9,
+    "reporterDesc": "Country 9",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAI"
+  },
+  {
+    "reporterCode": 10,
+    "reporterDesc": "Country 10",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAJ"
+  },
+  {
+    "reporterCode": 11,
+    "reporterDesc": "Country 11",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAK"
+  },
+  {
+    "reporterCode": 12,
+    "reporterDesc": "Country 12",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAL"
+  },
+  {
+    "reporterCode": 13,
+    "reporterDesc": "Country 13",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAM"
+  },
+  {
+    "reporterCode": 14,
+    "reporterDesc": "Country 14",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAN"
+  },
+  {
+    "reporterCode": 15,
+    "reporterDesc": "Country 15",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAO"
+  },
+  {
+    "reporterCode": 16,
+    "reporterDesc": "Country 16",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAP"
+  },
+  {
+    "reporterCode": 17,
+    "reporterDesc": "Country 17",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAQ"
+  },
+  {
+    "reporterCode": 18,
+    "reporterDesc": "Country 18",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAR"
+  },
+  {
+    "reporterCode": 19,
+    "reporterDesc": "Country 19",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAS"
+  },
+  {
+    "reporterCode": 20,
+    "reporterDesc": "Country 20",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAT"
+  },
+  {
+    "reporterCode": 21,
+    "reporterDesc": "Country 21",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAU"
+  },
+  {
+    "reporterCode": 22,
+    "reporterDesc": "Country 22",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAV"
+  },
+  {
+    "reporterCode": 23,
+    "reporterDesc": "Country 23",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAW"
+  },
+  {
+    "reporterCode": 24,
+    "reporterDesc": "Country 24",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAX"
+  },
+  {
+    "reporterCode": 25,
+    "reporterDesc": "Country 25",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAY"
+  },
+  {
+    "reporterCode": 26,
+    "reporterDesc": "Country 26",
+    "reporterCodeIsoAlpha2": "AA",
+    "reporterCodeIsoAlpha3": "AAZ"
+  },
+  {
+    "reporterCode": 27,
+    "reporterDesc": "Country 27",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABA"
+  },
+  {
+    "reporterCode": 28,
+    "reporterDesc": "Country 28",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABB"
+  },
+  {
+    "reporterCode": 29,
+    "reporterDesc": "Country 29",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABC"
+  },
+  {
+    "reporterCode": 30,
+    "reporterDesc": "Country 30",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABD"
+  },
+  {
+    "reporterCode": 31,
+    "reporterDesc": "Country 31",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABE"
+  },
+  {
+    "reporterCode": 32,
+    "reporterDesc": "Country 32",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABF"
+  },
+  {
+    "reporterCode": 33,
+    "reporterDesc": "Country 33",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABG"
+  },
+  {
+    "reporterCode": 34,
+    "reporterDesc": "Country 34",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABH"
+  },
+  {
+    "reporterCode": 35,
+    "reporterDesc": "Country 35",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABI"
+  },
+  {
+    "reporterCode": 36,
+    "reporterDesc": "Country 36",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABJ"
+  },
+  {
+    "reporterCode": 37,
+    "reporterDesc": "Country 37",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABK"
+  },
+  {
+    "reporterCode": 38,
+    "reporterDesc": "Country 38",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABL"
+  },
+  {
+    "reporterCode": 39,
+    "reporterDesc": "Country 39",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABM"
+  },
+  {
+    "reporterCode": 40,
+    "reporterDesc": "Country 40",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABN"
+  },
+  {
+    "reporterCode": 41,
+    "reporterDesc": "Country 41",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABO"
+  },
+  {
+    "reporterCode": 42,
+    "reporterDesc": "Country 42",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABP"
+  },
+  {
+    "reporterCode": 43,
+    "reporterDesc": "Country 43",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABQ"
+  },
+  {
+    "reporterCode": 44,
+    "reporterDesc": "Country 44",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABR"
+  },
+  {
+    "reporterCode": 45,
+    "reporterDesc": "Country 45",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABS"
+  },
+  {
+    "reporterCode": 46,
+    "reporterDesc": "Country 46",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABT"
+  },
+  {
+    "reporterCode": 47,
+    "reporterDesc": "Country 47",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABU"
+  },
+  {
+    "reporterCode": 48,
+    "reporterDesc": "Country 48",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABV"
+  },
+  {
+    "reporterCode": 49,
+    "reporterDesc": "Country 49",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABW"
+  },
+  {
+    "reporterCode": 50,
+    "reporterDesc": "Country 50",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABX"
+  },
+  {
+    "reporterCode": 51,
+    "reporterDesc": "Country 51",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABY"
+  },
+  {
+    "reporterCode": 52,
+    "reporterDesc": "Country 52",
+    "reporterCodeIsoAlpha2": "AB",
+    "reporterCodeIsoAlpha3": "ABZ"
+  },
+  {
+    "reporterCode": 53,
+    "reporterDesc": "Country 53",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACA"
+  },
+  {
+    "reporterCode": 54,
+    "reporterDesc": "Country 54",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACB"
+  },
+  {
+    "reporterCode": 55,
+    "reporterDesc": "Country 55",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACC"
+  },
+  {
+    "reporterCode": 56,
+    "reporterDesc": "Belgium",
+    "reporterCodeIsoAlpha2": "BE",
+    "reporterCodeIsoAlpha3": "BEL"
+  },
+  {
+    "reporterCode": 57,
+    "reporterDesc": "Country 57",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACE"
+  },
+  {
+    "reporterCode": 58,
+    "reporterDesc": "Country 58",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACF"
+  },
+  {
+    "reporterCode": 59,
+    "reporterDesc": "Country 59",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACG"
+  },
+  {
+    "reporterCode": 60,
+    "reporterDesc": "Country 60",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACH"
+  },
+  {
+    "reporterCode": 61,
+    "reporterDesc": "Country 61",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACI"
+  },
+  {
+    "reporterCode": 62,
+    "reporterDesc": "Country 62",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACJ"
+  },
+  {
+    "reporterCode": 63,
+    "reporterDesc": "Country 63",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACK"
+  },
+  {
+    "reporterCode": 64,
+    "reporterDesc": "Country 64",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACL"
+  },
+  {
+    "reporterCode": 65,
+    "reporterDesc": "Country 65",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACM"
+  },
+  {
+    "reporterCode": 66,
+    "reporterDesc": "Country 66",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACN"
+  },
+  {
+    "reporterCode": 67,
+    "reporterDesc": "Country 67",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACO"
+  },
+  {
+    "reporterCode": 68,
+    "reporterDesc": "Country 68",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACP"
+  },
+  {
+    "reporterCode": 69,
+    "reporterDesc": "Country 69",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACQ"
+  },
+  {
+    "reporterCode": 70,
+    "reporterDesc": "Country 70",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACR"
+  },
+  {
+    "reporterCode": 71,
+    "reporterDesc": "Country 71",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACS"
+  },
+  {
+    "reporterCode": 72,
+    "reporterDesc": "Country 72",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACT"
+  },
+  {
+    "reporterCode": 73,
+    "reporterDesc": "Country 73",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACU"
+  },
+  {
+    "reporterCode": 74,
+    "reporterDesc": "Country 74",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACV"
+  },
+  {
+    "reporterCode": 75,
+    "reporterDesc": "Country 75",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACW"
+  },
+  {
+    "reporterCode": 76,
+    "reporterDesc": "Country 76",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACX"
+  },
+  {
+    "reporterCode": 77,
+    "reporterDesc": "Country 77",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACY"
+  },
+  {
+    "reporterCode": 78,
+    "reporterDesc": "Country 78",
+    "reporterCodeIsoAlpha2": "AC",
+    "reporterCodeIsoAlpha3": "ACZ"
+  },
+  {
+    "reporterCode": 79,
+    "reporterDesc": "Country 79",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADA"
+  },
+  {
+    "reporterCode": 80,
+    "reporterDesc": "Country 80",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADB"
+  },
+  {
+    "reporterCode": 81,
+    "reporterDesc": "Country 81",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADC"
+  },
+  {
+    "reporterCode": 82,
+    "reporterDesc": "Country 82",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADD"
+  },
+  {
+    "reporterCode": 83,
+    "reporterDesc": "Country 83",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADE"
+  },
+  {
+    "reporterCode": 84,
+    "reporterDesc": "Country 84",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADF"
+  },
+  {
+    "reporterCode": 85,
+    "reporterDesc": "Country 85",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADG"
+  },
+  {
+    "reporterCode": 86,
+    "reporterDesc": "Country 86",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADH"
+  },
+  {
+    "reporterCode": 87,
+    "reporterDesc": "Country 87",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADI"
+  },
+  {
+    "reporterCode": 88,
+    "reporterDesc": "Country 88",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADJ"
+  },
+  {
+    "reporterCode": 89,
+    "reporterDesc": "Country 89",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADK"
+  },
+  {
+    "reporterCode": 90,
+    "reporterDesc": "Country 90",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADL"
+  },
+  {
+    "reporterCode": 91,
+    "reporterDesc": "Country 91",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADM"
+  },
+  {
+    "reporterCode": 92,
+    "reporterDesc": "Country 92",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADN"
+  },
+  {
+    "reporterCode": 93,
+    "reporterDesc": "Country 93",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADO"
+  },
+  {
+    "reporterCode": 94,
+    "reporterDesc": "Country 94",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADP"
+  },
+  {
+    "reporterCode": 95,
+    "reporterDesc": "Country 95",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADQ"
+  },
+  {
+    "reporterCode": 96,
+    "reporterDesc": "Country 96",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADR"
+  },
+  {
+    "reporterCode": 97,
+    "reporterDesc": "Country 97",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADS"
+  },
+  {
+    "reporterCode": 98,
+    "reporterDesc": "Country 98",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADT"
+  },
+  {
+    "reporterCode": 99,
+    "reporterDesc": "Country 99",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADU"
+  },
+  {
+    "reporterCode": 100,
+    "reporterDesc": "Country 100",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADV"
+  },
+  {
+    "reporterCode": 101,
+    "reporterDesc": "Country 101",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADW"
+  },
+  {
+    "reporterCode": 102,
+    "reporterDesc": "Country 102",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADX"
+  },
+  {
+    "reporterCode": 103,
+    "reporterDesc": "Country 103",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADY"
+  },
+  {
+    "reporterCode": 104,
+    "reporterDesc": "Country 104",
+    "reporterCodeIsoAlpha2": "AD",
+    "reporterCodeIsoAlpha3": "ADZ"
+  },
+  {
+    "reporterCode": 105,
+    "reporterDesc": "Country 105",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEA"
+  },
+  {
+    "reporterCode": 106,
+    "reporterDesc": "Country 106",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEB"
+  },
+  {
+    "reporterCode": 107,
+    "reporterDesc": "Country 107",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEC"
+  },
+  {
+    "reporterCode": 108,
+    "reporterDesc": "Country 108",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AED"
+  },
+  {
+    "reporterCode": 109,
+    "reporterDesc": "Country 109",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEE"
+  },
+  {
+    "reporterCode": 110,
+    "reporterDesc": "Country 110",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEF"
+  },
+  {
+    "reporterCode": 111,
+    "reporterDesc": "Country 111",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEG"
+  },
+  {
+    "reporterCode": 112,
+    "reporterDesc": "Country 112",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEH"
+  },
+  {
+    "reporterCode": 113,
+    "reporterDesc": "Country 113",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEI"
+  },
+  {
+    "reporterCode": 114,
+    "reporterDesc": "Country 114",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEJ"
+  },
+  {
+    "reporterCode": 115,
+    "reporterDesc": "Country 115",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEK"
+  },
+  {
+    "reporterCode": 116,
+    "reporterDesc": "Country 116",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEL"
+  },
+  {
+    "reporterCode": 117,
+    "reporterDesc": "Country 117",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEM"
+  },
+  {
+    "reporterCode": 118,
+    "reporterDesc": "Country 118",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEN"
+  },
+  {
+    "reporterCode": 119,
+    "reporterDesc": "Country 119",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEO"
+  },
+  {
+    "reporterCode": 120,
+    "reporterDesc": "Country 120",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEP"
+  },
+  {
+    "reporterCode": 121,
+    "reporterDesc": "Country 121",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEQ"
+  },
+  {
+    "reporterCode": 122,
+    "reporterDesc": "Country 122",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AER"
+  },
+  {
+    "reporterCode": 123,
+    "reporterDesc": "Country 123",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AES"
+  },
+  {
+    "reporterCode": 124,
+    "reporterDesc": "Country 124",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AET"
+  },
+  {
+    "reporterCode": 125,
+    "reporterDesc": "Country 125",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEU"
+  },
+  {
+    "reporterCode": 126,
+    "reporterDesc": "Country 126",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEV"
+  },
+  {
+    "reporterCode": 127,
+    "reporterDesc": "Country 127",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEW"
+  },
+  {
+    "reporterCode": 128,
+    "reporterDesc": "Country 128",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEX"
+  },
+  {
+    "reporterCode": 129,
+    "reporterDesc": "Country 129",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEY"
+  },
+  {
+    "reporterCode": 130,
+    "reporterDesc": "Country 130",
+    "reporterCodeIsoAlpha2": "AE",
+    "reporterCodeIsoAlpha3": "AEZ"
+  },
+  {
+    "reporterCode": 131,
+    "reporterDesc": "Country 131",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFA"
+  },
+  {
+    "reporterCode": 132,
+    "reporterDesc": "Country 132",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFB"
+  },
+  {
+    "reporterCode": 133,
+    "reporterDesc": "Country 133",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFC"
+  },
+  {
+    "reporterCode": 134,
+    "reporterDesc": "Country 134",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFD"
+  },
+  {
+    "reporterCode": 135,
+    "reporterDesc": "Country 135",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFE"
+  },
+  {
+    "reporterCode": 136,
+    "reporterDesc": "Country 136",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFF"
+  },
+  {
+    "reporterCode": 137,
+    "reporterDesc": "Country 137",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFG"
+  },
+  {
+    "reporterCode": 138,
+    "reporterDesc": "Country 138",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFH"
+  },
+  {
+    "reporterCode": 139,
+    "reporterDesc": "Country 139",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFI"
+  },
+  {
+    "reporterCode": 140,
+    "reporterDesc": "Country 140",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFJ"
+  },
+  {
+    "reporterCode": 141,
+    "reporterDesc": "Country 141",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFK"
+  },
+  {
+    "reporterCode": 142,
+    "reporterDesc": "Country 142",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFL"
+  },
+  {
+    "reporterCode": 143,
+    "reporterDesc": "Country 143",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFM"
+  },
+  {
+    "reporterCode": 144,
+    "reporterDesc": "Country 144",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFN"
+  },
+  {
+    "reporterCode": 145,
+    "reporterDesc": "Country 145",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFO"
+  },
+  {
+    "reporterCode": 146,
+    "reporterDesc": "Country 146",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFP"
+  },
+  {
+    "reporterCode": 147,
+    "reporterDesc": "Country 147",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFQ"
+  },
+  {
+    "reporterCode": 148,
+    "reporterDesc": "Country 148",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFR"
+  },
+  {
+    "reporterCode": 149,
+    "reporterDesc": "Country 149",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFS"
+  },
+  {
+    "reporterCode": 150,
+    "reporterDesc": "Country 150",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFT"
+  },
+  {
+    "reporterCode": 151,
+    "reporterDesc": "Country 151",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFU"
+  },
+  {
+    "reporterCode": 152,
+    "reporterDesc": "Country 152",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFV"
+  },
+  {
+    "reporterCode": 153,
+    "reporterDesc": "Country 153",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFW"
+  },
+  {
+    "reporterCode": 154,
+    "reporterDesc": "Country 154",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFX"
+  },
+  {
+    "reporterCode": 155,
+    "reporterDesc": "Country 155",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFY"
+  },
+  {
+    "reporterCode": 156,
+    "reporterDesc": "Country 156",
+    "reporterCodeIsoAlpha2": "AF",
+    "reporterCodeIsoAlpha3": "AFZ"
+  },
+  {
+    "reporterCode": 157,
+    "reporterDesc": "Country 157",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGA"
+  },
+  {
+    "reporterCode": 158,
+    "reporterDesc": "Country 158",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGB"
+  },
+  {
+    "reporterCode": 159,
+    "reporterDesc": "Country 159",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGC"
+  },
+  {
+    "reporterCode": 160,
+    "reporterDesc": "Country 160",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGD"
+  },
+  {
+    "reporterCode": 161,
+    "reporterDesc": "Country 161",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGE"
+  },
+  {
+    "reporterCode": 162,
+    "reporterDesc": "Country 162",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGF"
+  },
+  {
+    "reporterCode": 163,
+    "reporterDesc": "Country 163",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGG"
+  },
+  {
+    "reporterCode": 164,
+    "reporterDesc": "Country 164",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGH"
+  },
+  {
+    "reporterCode": 165,
+    "reporterDesc": "Country 165",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGI"
+  },
+  {
+    "reporterCode": 166,
+    "reporterDesc": "Country 166",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGJ"
+  },
+  {
+    "reporterCode": 167,
+    "reporterDesc": "Country 167",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGK"
+  },
+  {
+    "reporterCode": 168,
+    "reporterDesc": "Country 168",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGL"
+  },
+  {
+    "reporterCode": 169,
+    "reporterDesc": "Country 169",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGM"
+  },
+  {
+    "reporterCode": 170,
+    "reporterDesc": "Country 170",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGN"
+  },
+  {
+    "reporterCode": 171,
+    "reporterDesc": "Country 171",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGO"
+  },
+  {
+    "reporterCode": 172,
+    "reporterDesc": "Country 172",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGP"
+  },
+  {
+    "reporterCode": 173,
+    "reporterDesc": "Country 173",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGQ"
+  },
+  {
+    "reporterCode": 174,
+    "reporterDesc": "Country 174",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGR"
+  },
+  {
+    "reporterCode": 175,
+    "reporterDesc": "Country 175",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGS"
+  },
+  {
+    "reporterCode": 176,
+    "reporterDesc": "Country 176",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGT"
+  },
+  {
+    "reporterCode": 177,
+    "reporterDesc": "Country 177",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGU"
+  },
+  {
+    "reporterCode": 178,
+    "reporterDesc": "Country 178",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGV"
+  },
+  {
+    "reporterCode": 179,
+    "reporterDesc": "Country 179",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGW"
+  },
+  {
+    "reporterCode": 180,
+    "reporterDesc": "Country 180",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGX"
+  },
+  {
+    "reporterCode": 181,
+    "reporterDesc": "Country 181",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGY"
+  },
+  {
+    "reporterCode": 182,
+    "reporterDesc": "Country 182",
+    "reporterCodeIsoAlpha2": "AG",
+    "reporterCodeIsoAlpha3": "AGZ"
+  },
+  {
+    "reporterCode": 183,
+    "reporterDesc": "Country 183",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHA"
+  },
+  {
+    "reporterCode": 184,
+    "reporterDesc": "Country 184",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHB"
+  },
+  {
+    "reporterCode": 185,
+    "reporterDesc": "Country 185",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHC"
+  },
+  {
+    "reporterCode": 186,
+    "reporterDesc": "Country 186",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHD"
+  },
+  {
+    "reporterCode": 187,
+    "reporterDesc": "Country 187",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHE"
+  },
+  {
+    "reporterCode": 188,
+    "reporterDesc": "Country 188",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHF"
+  },
+  {
+    "reporterCode": 189,
+    "reporterDesc": "Country 189",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHG"
+  },
+  {
+    "reporterCode": 190,
+    "reporterDesc": "Country 190",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHH"
+  },
+  {
+    "reporterCode": 191,
+    "reporterDesc": "Country 191",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHI"
+  },
+  {
+    "reporterCode": 192,
+    "reporterDesc": "Country 192",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHJ"
+  },
+  {
+    "reporterCode": 193,
+    "reporterDesc": "Country 193",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHK"
+  },
+  {
+    "reporterCode": 194,
+    "reporterDesc": "Country 194",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHL"
+  },
+  {
+    "reporterCode": 195,
+    "reporterDesc": "Country 195",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHM"
+  },
+  {
+    "reporterCode": 196,
+    "reporterDesc": "Country 196",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHN"
+  },
+  {
+    "reporterCode": 197,
+    "reporterDesc": "Country 197",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHO"
+  },
+  {
+    "reporterCode": 198,
+    "reporterDesc": "Country 198",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHP"
+  },
+  {
+    "reporterCode": 199,
+    "reporterDesc": "Country 199",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHQ"
+  },
+  {
+    "reporterCode": 200,
+    "reporterDesc": "Country 200",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHR"
+  },
+  {
+    "reporterCode": 201,
+    "reporterDesc": "Country 201",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHS"
+  },
+  {
+    "reporterCode": 202,
+    "reporterDesc": "Country 202",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHT"
+  },
+  {
+    "reporterCode": 203,
+    "reporterDesc": "Country 203",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHU"
+  },
+  {
+    "reporterCode": 204,
+    "reporterDesc": "Country 204",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHV"
+  },
+  {
+    "reporterCode": 205,
+    "reporterDesc": "Country 205",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHW"
+  },
+  {
+    "reporterCode": 206,
+    "reporterDesc": "Country 206",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHX"
+  },
+  {
+    "reporterCode": 207,
+    "reporterDesc": "Country 207",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHY"
+  },
+  {
+    "reporterCode": 208,
+    "reporterDesc": "Country 208",
+    "reporterCodeIsoAlpha2": "AH",
+    "reporterCodeIsoAlpha3": "AHZ"
+  },
+  {
+    "reporterCode": 209,
+    "reporterDesc": "Country 209",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIA"
+  },
+  {
+    "reporterCode": 210,
+    "reporterDesc": "Country 210",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIB"
+  },
+  {
+    "reporterCode": 211,
+    "reporterDesc": "Country 211",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIC"
+  },
+  {
+    "reporterCode": 212,
+    "reporterDesc": "Country 212",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AID"
+  },
+  {
+    "reporterCode": 213,
+    "reporterDesc": "Country 213",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIE"
+  },
+  {
+    "reporterCode": 214,
+    "reporterDesc": "Country 214",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIF"
+  },
+  {
+    "reporterCode": 215,
+    "reporterDesc": "Country 215",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIG"
+  },
+  {
+    "reporterCode": 216,
+    "reporterDesc": "Country 216",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIH"
+  },
+  {
+    "reporterCode": 217,
+    "reporterDesc": "Country 217",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AII"
+  },
+  {
+    "reporterCode": 218,
+    "reporterDesc": "Country 218",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIJ"
+  },
+  {
+    "reporterCode": 219,
+    "reporterDesc": "Country 219",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIK"
+  },
+  {
+    "reporterCode": 220,
+    "reporterDesc": "Country 220",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIL"
+  },
+  {
+    "reporterCode": 221,
+    "reporterDesc": "Country 221",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIM"
+  },
+  {
+    "reporterCode": 222,
+    "reporterDesc": "Country 222",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIN"
+  },
+  {
+    "reporterCode": 223,
+    "reporterDesc": "Country 223",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIO"
+  },
+  {
+    "reporterCode": 224,
+    "reporterDesc": "Country 224",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIP"
+  },
+  {
+    "reporterCode": 225,
+    "reporterDesc": "Country 225",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIQ"
+  },
+  {
+    "reporterCode": 226,
+    "reporterDesc": "Country 226",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIR"
+  },
+  {
+    "reporterCode": 227,
+    "reporterDesc": "Country 227",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIS"
+  },
+  {
+    "reporterCode": 228,
+    "reporterDesc": "Country 228",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIT"
+  },
+  {
+    "reporterCode": 229,
+    "reporterDesc": "Country 229",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIU"
+  },
+  {
+    "reporterCode": 230,
+    "reporterDesc": "Country 230",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIV"
+  },
+  {
+    "reporterCode": 231,
+    "reporterDesc": "Ethiopia",
+    "reporterCodeIsoAlpha2": "ET",
+    "reporterCodeIsoAlpha3": "ETH"
+  },
+  {
+    "reporterCode": 232,
+    "reporterDesc": "Country 232",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIX"
+  },
+  {
+    "reporterCode": 233,
+    "reporterDesc": "Country 233",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIY"
+  },
+  {
+    "reporterCode": 234,
+    "reporterDesc": "Country 234",
+    "reporterCodeIsoAlpha2": "AI",
+    "reporterCodeIsoAlpha3": "AIZ"
+  },
+  {
+    "reporterCode": 235,
+    "reporterDesc": "Country 235",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJA"
+  },
+  {
+    "reporterCode": 236,
+    "reporterDesc": "Country 236",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJB"
+  },
+  {
+    "reporterCode": 237,
+    "reporterDesc": "Country 237",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJC"
+  },
+  {
+    "reporterCode": 238,
+    "reporterDesc": "Country 238",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJD"
+  },
+  {
+    "reporterCode": 239,
+    "reporterDesc": "Country 239",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJE"
+  },
+  {
+    "reporterCode": 240,
+    "reporterDesc": "Country 240",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJF"
+  },
+  {
+    "reporterCode": 241,
+    "reporterDesc": "Country 241",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJG"
+  },
+  {
+    "reporterCode": 242,
+    "reporterDesc": "Country 242",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJH"
+  },
+  {
+    "reporterCode": 243,
+    "reporterDesc": "Country 243",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJI"
+  },
+  {
+    "reporterCode": 244,
+    "reporterDesc": "Country 244",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJJ"
+  },
+  {
+    "reporterCode": 245,
+    "reporterDesc": "Country 245",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJK"
+  },
+  {
+    "reporterCode": 246,
+    "reporterDesc": "Country 246",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJL"
+  },
+  {
+    "reporterCode": 247,
+    "reporterDesc": "Country 247",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJM"
+  },
+  {
+    "reporterCode": 248,
+    "reporterDesc": "Country 248",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJN"
+  },
+  {
+    "reporterCode": 249,
+    "reporterDesc": "Country 249",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJO"
+  },
+  {
+    "reporterCode": 250,
+    "reporterDesc": "Country 250",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJP"
+  },
+  {
+    "reporterCode": 251,
+    "reporterDesc": "France",
+    "reporterCodeIsoAlpha2": "FR",
+    "reporterCodeIsoAlpha3": "FRA"
+  },
+  {
+    "reporterCode": 252,
+    "reporterDesc": "Country 252",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJR"
+  },
+  {
+    "reporterCode": 253,
+    "reporterDesc": "Country 253",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJS"
+  },
+  {
+    "reporterCode": 254,
+    "reporterDesc": "Country 254",
+    "reporterCodeIsoAlpha2": "AJ",
+    "reporterCodeIsoAlpha3": "AJT"
+  },
+  {
+    "reporterCode": 276,
+    "reporterDesc": "Germany",
+    "reporterCodeIsoAlpha2": "DE",
+    "reporterCodeIsoAlpha3": "DEU"
+  },
+  {
+    "reporterCode": 426,
+    "reporterDesc": "Lesotho",
+    "reporterCodeIsoAlpha2": "LS",
+    "reporterCodeIsoAlpha3": "LSO"
+  }
+]

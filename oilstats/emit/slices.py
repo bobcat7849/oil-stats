@@ -8,7 +8,6 @@ from pathlib import Path
 
 from ..config import (
     FACTORS,
-    KOSOVO,
     METRIC_UNITS,
     OWID_DATASET_NAME,
     OWID_LICENSE,
@@ -59,6 +58,7 @@ def build_metadata(
     *,
     owid_retrieved: str,
     comtrade_retrieved: str,
+    comtrade_reference_retrieved: str,
     comtrade: ComtradeData,
 ) -> dict[str, object]:
     return {
@@ -83,10 +83,10 @@ def build_metadata(
                 "route": comtrade.route,
                 "hs_code": comtrade.hs_code,
                 "partner_code": comtrade.partner_code,
-                "reporter_code": comtrade.reporter_code,
                 "flow_codes": dict(comtrade.flow_codes),
-                "kosovo_reporter_code": str(KOSOVO["comtrade_reporter_code"]),
-                "kosovo_reporter_iso": str(KOSOVO["comtrade_iso_code"]),
+                "revision": comtrade.revision,
+                "reference_url": comtrade.reference_url,
+                "reference_retrieved": comtrade_reference_retrieved,
             },
         },
         "units": dict(METRIC_UNITS),
