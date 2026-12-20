@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build-Schritt (CLI): OWID-CSV + EIA-API + UN Comtrade -> statisches JSON + Seite."""
+"""Build-Schritt (CLI): OWID-CSV + UN Comtrade -> statisches JSON + Seite."""
 
 from __future__ import annotations
 
@@ -26,10 +26,6 @@ def run(argv: list[str] | None = None) -> int:
         help="Lokale OWID-CSV statt Live-Download (ersetzt nur die Quelle).",
     )
     parser.add_argument(
-        "--eia-fixture-dir",
-        help="Verzeichnis mit konservierten EIA-Antworten (ersetzt nur die Quelle).",
-    )
-    parser.add_argument(
         "--comtrade-fixture-dir",
         help="Verzeichnis mit konservierten Comtrade-Antworten (ersetzt nur die Quelle).",
     )
@@ -53,7 +49,6 @@ def run(argv: list[str] | None = None) -> int:
     try:
         build_project(
             owid_csv=args.owid_csv,
-            eia_fixture_dir=args.eia_fixture_dir,
             comtrade_fixture_dir=args.comtrade_fixture_dir,
             out_dir=out_dir,
             dotenv_path=args.dotenv_path,

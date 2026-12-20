@@ -10,7 +10,7 @@ Vier Metriken × rund 220 Länder und Regionen × bis zu ~125 Jahre ergeben grob
 
 ## Entscheidung
 
-Ein Slice je Metrik (`production.json`, `consumption.json`, `import.json`, `export.json`), spaltenorientiert pro Land bzw. Region: Startjahr plus Werte-Array, `null` für Lücken, Quelleinheit wie im Glossar (Datenpunkt: TWh bei OWID, TBPD bei EIA). Mit der Startseite laden `countries.json`, `metadata.json` und der Slice der vorgewählten Metrik Ölproduktion (FR-001); die übrigen drei Slices erst beim ersten Metrikwechsel per `fetch`, im Speicher gecacht. Die Tonnen-/Barrel-Umrechnung geschieht erst bei der Anzeige (FR-008) — Einheiten werden nicht doppelt gespeichert.
+Ein Slice je Metrik (`production.json`, `consumption.json`, `import.json`, `export.json`), spaltenorientiert pro Land bzw. Region: Startjahr plus Werte-Array, `null` für Lücken, Quelleinheit je Quelle (Datenpunkt: TWh bei OWID; die Comtrade-Handelsslices führen t, kg → t im Build-Schritt — ADR-006; Korrektur 2026-12-20, hier stand zuvor «TBPD bei EIA»). Mit der Startseite laden `countries.json`, `metadata.json` und der Slice der vorgewählten Metrik Ölproduktion (FR-001); die übrigen drei Slices erst beim ersten Metrikwechsel per `fetch`, im Speicher gecacht. Die Tonnen-/Barrel-Umrechnung geschieht erst bei der Anzeige (FR-008) — Einheiten werden nicht doppelt gespeichert.
 
 ## Konsequenzen
 

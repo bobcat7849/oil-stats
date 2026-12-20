@@ -1,0 +1,72 @@
+{
+  "elapsedTime": "0.012",
+  "count": 5,
+  "data": [
+    {
+      "refYear": 2010,
+      "period": "2010",
+      "reporterCode": 276,
+      "reporterISO": "DEU",
+      "partnerCode": 0,
+      "partner2Code": 0,
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "netWgt": 10000000.0,
+      "primaryValue": 6000000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2020,
+      "period": "2020",
+      "reporterCode": 276,
+      "reporterISO": "DEU",
+      "partnerCode": 0,
+      "partner2Code": 0,
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "netWgt": 12345678.9,
+      "primaryValue": 7500000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2010,
+      "period": "2010",
+      "reporterCode": 251,
+      "reporterISO": "FRA",
+      "partnerCode": 0,
+      "partner2Code": 0,
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "netWgt": 8000000.0,
+      "primaryValue": 5000000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2020,
+      "period": "2020",
+      "reporterCode": 251,
+      "reporterISO": "FRA",
+      "partnerCode": 0,
+      "partner2Code": 0,
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "netWgt": 4000000.0,
+      "primaryValue": 2500000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2020,
+      "period": "2020",
+      "reporterCode": 383,
+      "reporterISO": "XKX",
+      "partnerCode": 0,
+      "partner2Code": 0,
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "netWgt": 500000.0,
+      "primaryValue": 300000,
+      "isAggregate": true
+    }
+  ],
+  "error": null
+}

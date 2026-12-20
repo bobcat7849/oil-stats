@@ -8,6 +8,9 @@ SITE_DIR = ROOT / "site"
 PUBLISH_DIR = ROOT / "publish"
 
 
+DOTENV_KEYS = frozenset({"COMTRADE_SUBSCRIPTION_KEY"})
+
+
 def load_dotenv(path: Path | None = None) -> None:
     """Liest .env im Repo-Wurzelverzeichnis; vorhandene Umgebungsvariablen haben Vorrang."""
     env_path = path if path is not None else ROOT / ".env"
@@ -21,15 +24,18 @@ def load_dotenv(path: Path | None = None) -> None:
             continue
         key, _, value = stripped.partition("=")
         key = key.strip()
-        if key:
+        if key in DOTENV_KEYS:
             os.environ.setdefault(key, value.strip())
 
 
 # NFR-005: Werte werden auf drei Dezimalstellen gerundet (Rundierungsregel).
 ROUNDING_DECIMALS = 3
 
-# Einheitlicher Netz-Timeout für Live-Abrufe (OWID, EIA, UN Comtrade).
+# Einheitlicher Netz-Timeout für Live-Abrufe (OWID, UN Comtrade).
 HTTP_TIMEOUT_SECONDS = 60
+
+# User-Agent für Live-Abrufe; nicht-curl-artige Agenten können von APIs abgewiesen werden.
+LIVE_USER_AGENT = "curl/8.5.0"
 
 OWID_RELEASE_URL = "https://catalog.ourworldindata.org/energy/owid_energy/"
 OWID_CSV_URL = OWID_RELEASE_URL + "owid_energy.csv"
@@ -98,25 +104,23 @@ REGION_NAMES = frozenset(
 KOSOVO = {
     "name": "Kosovo",
     "iso_code": "OWID_KOS",
-    "eia_country_code": "XKX",
     "comtrade_reporter_code": "383",
     "comtrade_iso_code": "XKX",
 }
 
-# Umrechnungsfaktoren (Glossar Umrechnungsfaktor, OQ-003, ADR-005, ADR-006).
+# Umrechnungsfaktoren (Glossar Umrechnungsfaktor, OQ-003, ADR-006).
 FACTORS = {
     "twh_to_tonnes": 86000,
     "tonnes_to_barrels": 7.33,
-    "tbpd_to_barrels_per_year": 365000,
 }
 
 # ADR-006: UN Comtrade meldet netWgt in Kilogramm; der Build rechnet in Tonnen um.
 KG_PER_TONNE = 1000
 
-# Quelleinheiten je Metrik (export: t, bereits im Build aus kg umgerechnet).
+# Quelleinheiten je Metrik (Handel: t, im Build aus kg umgerechnet).
 METRIC_UNITS = {
     "production": "TWh",
     "consumption": "TWh",
-    "import": "TBPD",
+    "import": "t",
     "export": "t",
 }

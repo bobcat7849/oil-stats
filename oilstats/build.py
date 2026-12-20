@@ -1,4 +1,4 @@
-"""Build-Schritt: OWID-CSV + EIA-API + UN Comtrade -> JSON + Seite nach publish/."""
+"""Build-Schritt: OWID-CSV + UN Comtrade -> JSON + Seite nach publish/."""
 
 from __future__ import annotations
 
@@ -17,8 +17,12 @@ from .emit.slices import (
     write_json,
 )
 from .errors import BuildError
-from .sources.comtrade import COMTRADE_MIN_YEAR, ComtradeData, fetch_comtrade
-from .sources.eia import EiaData, fetch_eia
+from .sources.comtrade import (
+    COMTRADE_FLOWS,
+    COMTRADE_MIN_YEAR,
+    ComtradeData,
+    fetch_comtrade,
+)
 from .sources.owid import (
     OwidData,
     load_owid_from_path,
@@ -52,29 +56,14 @@ def _owid_years(owid: OwidData) -> list[int]:
 def build_project(
     *,
     owid_csv: str | None = None,
-    eia_fixture_dir: str | None = None,
     comtrade_fixture_dir: str | None = None,
     out_dir: Path | None = None,
-    eia_opener: Callable[[str], bytes] | None = None,
-    eia_api_key: str | None = None,
     comtrade_opener: Callable[[str], bytes] | None = None,
     comtrade_api_key: str | None = None,
     dotenv_path: Path | str | None = None,
-) -> EiaData:
+) -> ComtradeData:
     load_dotenv(Path(dotenv_path) if dotenv_path is not None else None)
     out = Path(out_dir) if out_dir is not None else PUBLISH_DIR
-    fixture_mode = eia_fixture_dir is not None
-    api_key: str | None = None
-    if not fixture_mode:
-        api_key = (
-            eia_api_key if eia_api_key is not None else os.environ.get("EIA_API_KEY")
-        )
-        if not api_key:
-            raise BuildError(
-                "EIA_API_KEY fehlt in der Umgebung (C-006). Der Live-Modus benötigt "
-                "die Umgebungsvariable EIA_API_KEY; für Offline-Läufe --eia-fixture-dir nutzen."
-            )
-
     comtrade_api_key_resolved = comtrade_api_key
     if comtrade_fixture_dir is None and comtrade_api_key_resolved is None:
         comtrade_api_key_resolved = os.environ.get("COMTRADE_SUBSCRIPTION_KEY")
@@ -90,12 +79,6 @@ def build_project(
     else:
         owid = load_owid_live()
 
-    eia = fetch_eia(
-        owid.countries,
-        api_key=api_key,
-        fixture_dir=eia_fixture_dir,
-        opener=eia_opener,
-    )
     comtrade: ComtradeData = fetch_comtrade(
         owid.countries,
         years=_owid_years(owid),
@@ -109,13 +92,11 @@ def build_project(
     slices = {
         "production": build_metric_slice(owid.series["production"]),
         "consumption": build_metric_slice(owid.series["consumption"]),
-        "import": build_metric_slice(eia.series["import"]),
+        "import": build_metric_slice(comtrade.series["import"]),
         "export": build_metric_slice(comtrade.series["export"]),
     }
     metadata_payload = build_metadata(
         owid_retrieved=retrieved,
-        eia_retrieved=retrieved,
-        eia_facets=eia.facets,
         comtrade_retrieved=retrieved,
         comtrade=comtrade,
     )
@@ -149,21 +130,20 @@ def build_project(
         f"Verbrauch: {len(slices['consumption'])}, "
         f"Import: {len(slices['import'])}, Export: {len(slices['export'])})"
     )
-    if eia.skipped_codes:
+    for metric in COMTRADE_FLOWS:
+        skipped_codes = comtrade.skipped_iso_codes.get(metric, [])
+        if skipped_codes:
+            print(
+                f"Comtrade ({metric}): {len(skipped_codes)} Reporter-ISO(s) ohne "
+                f"OWID-Zuordnung übersprungen: {', '.join(skipped_codes)}"
+            )
+        else:
+            print(
+                f"Comtrade ({metric}): 0 Reporter-ISOs ohne OWID-Zuordnung übersprungen"
+            )
         print(
-            f"EIA: {len(eia.skipped_codes)} Ländercode(s) ohne OWID-Zuordnung "
-            f"übersprungen: {', '.join(eia.skipped_codes)}"
+            f"Comtrade ({metric}): "
+            f"{comtrade.skipped_missing_netwgt.get(metric, 0)} "
+            "Zeile(n) ohne netWgt übersprungen"
         )
-    else:
-        print("EIA: 0 Ländercodes ohne OWID-Zuordnung übersprungen")
-    if comtrade.skipped_iso_codes:
-        print(
-            f"Comtrade: {len(comtrade.skipped_iso_codes)} Reporter-ISO(s) ohne "
-            f"OWID-Zuordnung übersprungen: {', '.join(comtrade.skipped_iso_codes)}"
-        )
-    else:
-        print("Comtrade: 0 Reporter-ISOs ohne OWID-Zuordnung übersprungen")
-    print(
-        f"Comtrade: {comtrade.skipped_missing_netwgt} Zeile(n) ohne netWgt übersprungen"
-    )
-    return eia
+    return comtrade

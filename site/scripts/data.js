@@ -87,10 +87,6 @@ export function convertValue(value, metric, unit) {
   if (sourceUnit === "t") {
     return unit === "tonnes" ? value : value / factors.tonnes_to_barrels;
   }
-  if (sourceUnit === "TBPD") {
-    const barrels = value * factors.tbpd_to_barrels_per_year;
-    return unit === "barrels" ? barrels : barrels / factors.tonnes_to_barrels;
-  }
   throw new Error(`Unbekannte Quelleinheit für Metrik ${metric}: ${sourceUnit}`);
 }
 

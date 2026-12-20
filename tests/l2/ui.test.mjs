@@ -1,4 +1,4 @@
-// L2 DOM/Integrationstests T1–T6, T8 gegen Fixture-Build in Playwright (Chromium).
+// L2 DOM/Integrationstests T1–T5, T8–T9 gegen Fixture-Build in Playwright (Chromium).
 
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
@@ -139,7 +139,6 @@ test("TD-T1-09 Quellen-Footer mit Datenstand", async () => {
     assert.match(footerText, /Our World in Data, CC BY 4\.0/);
     const metadata = await (await fetch(`${baseUrl}/data/metadata.json`)).json();
     assert.ok(footerText.includes(metadata.sources.owid.retrieved));
-    assert.ok(footerText.includes(metadata.sources.eia.retrieved));
     const owidHref = await page.getAttribute("#link-owid", "href");
     const licenseHref = await page.getAttribute("#link-license", "href");
     assert.equal(owidHref, metadata.sources.owid.release_url);
@@ -492,20 +491,27 @@ test("TD-T4-03 Umrechnung TWh → Tonnen → Barrel", async () => {
   });
 });
 
-test("TD-T4-04 Umrechnung TBPD in Barrel und Tonnen", async () => {
+test("TD-T4-04 Umrechnung t in Barrel und Tonnen", async () => {
   await withPage(async ({ page }) => {
-    await page.click('.metric-tab[data-metric="import"]');
-    await waitMetricActive(page, "import");
+    await page.click('.metric-tab[data-metric="export"]');
+    await waitMetricActive(page, "export");
     await selectYear(page, 2020);
     let rows = await tableRows(page);
     let germany = rows.find((row) => row[1].startsWith("Germany"));
-    assert.equal(germany[2], "49.795,4");
+    assert.ok(germany, "Germany fehlt in der Export-Tabelle 2020");
+    assert.equal(germany[2], "30.554,4");
+    let info = await chartInfo(page);
+    assert.equal(info.yTitle, "Tonnen pro Jahr");
     await page.check('input[name="unit"][value="barrels"]');
     rows = await tableRows(page);
     germany = rows.find((row) => row[1].startsWith("Germany"));
-    assert.equal(germany[2], "365.000");
-    const info = await chartInfo(page);
+    assert.equal(germany[2], "4.168,4");
+    info = await chartInfo(page);
     assert.equal(info.yTitle, "Barrel pro Jahr");
+    const tooltip = await tooltipAt(page, "Germany", 2020);
+    assert.ok(tooltip && tooltip.opacity > 0);
+    assert.match(tooltip.lines, /4\.168,4/);
+    assert.match(tooltip.lines, /Barrel pro Jahr/);
   });
 });
 
@@ -516,7 +522,7 @@ test("TD-T4-05 Umrechnungsfaktoren sichtbar am Umschalter", async () => {
     const text = await factors.textContent();
     assert.match(text, /86\.000/);
     assert.match(text, /7,33/);
-    assert.match(text, /365\.000/);
+    assert.doesNotMatch(text, /365\.000/);
     const fieldsetText = await page
       .locator('fieldset:has(input[name="unit"])')
       .textContent();
@@ -670,77 +676,31 @@ test("TD-T5-06 Tabellensemantik", async () => {
   });
 });
 
-test("TD-T6-09 Drei Metriken im UI; vier erst nach T9", async () => {
+test("TD-T9-11 Vier Metriken, Slices lazy geladen", async () => {
   await withPage(async ({ page, requests }) => {
     const count = (name) =>
       requests.filter((url) => url.endsWith(`/data/${name}.json`)).length;
-    for (const metric of ["consumption", "import"]) {
-      assert.equal(count(metric), 0);
-    }
-    for (const metric of ["production", "consumption", "import"]) {
-      assert.equal(await page.locator(`.metric-tab[data-metric="${metric}"]`).count(), 1);
-    }
-    await page.click('.metric-tab[data-metric="consumption"]');
-    await waitMetricActive(page, "consumption");
-    let info = await chartInfo(page);
-    assert.ok(info.datasets.some((dataset) => dataset.data.some((v) => v !== null)));
-
-    await page.click('.metric-tab[data-metric="import"]');
-    await waitMetricActive(page, "import");
-    info = await chartInfo(page);
-    assert.equal(info.yTitle, "Tonnen pro Jahr");
-    assert.equal(info.labels[0], 2010);
-    assert.ok(info.datasets.some((dataset) => dataset.data.some((v) => v !== null)));
-
-    await page.click('.metric-tab[data-metric="production"]');
-    await waitMetricActive(page, "production");
-    await page.click('.metric-tab[data-metric="import"]');
-    await waitMetricActive(page, "import");
-    assert.equal(count("consumption"), 1);
-    assert.equal(count("import"), 1);
-  });
-});
-
-test("TD-T6-10 Einheiten für TBPD konsistent", async () => {
-  await withPage(async ({ page }) => {
-    await page.click('.metric-tab[data-metric="import"]');
-    await waitMetricActive(page, "import");
-    await selectYear(page, 2020);
-    let rows = await tableRows(page);
-    let germany = rows.find((row) => row[1].startsWith("Germany"));
-    assert.equal(germany[2], "49.795,4");
-    let info = await chartInfo(page);
-    assert.equal(info.yTitle, "Tonnen pro Jahr");
-
-    await page.check('input[name="unit"][value="barrels"]');
-    rows = await tableRows(page);
-    germany = rows.find((row) => row[1].startsWith("Germany"));
-    assert.equal(germany[2], "365.000");
-    info = await chartInfo(page);
-    assert.equal(info.yTitle, "Barrel pro Jahr");
-    const top = await top10Rows(page);
-    assert.ok(top.some((item) => item.includes("365.000 Barrel pro Jahr")));
-    const tooltip = await tooltipAt(page, "Germany", 2020);
-    assert.ok(tooltip && tooltip.opacity > 0);
-    assert.match(tooltip.lines, /365\.000/);
-    assert.match(tooltip.lines, /Barrel pro Jahr/);
-  });
-});
-
-test("TD-T9-11 Vierte Metrik, Slice lazy geladen", async () => {
-  await withPage(async ({ page, requests }) => {
-    const exportCount = () =>
-      requests.filter((url) => url.endsWith("/data/export.json")).length;
     assert.equal(await page.locator(".metric-tab").count(), 4);
-    assert.equal(exportCount(), 0);
-    await page.click('.metric-tab[data-metric="export"]');
-    await waitMetricActive(page, "export");
-    assert.equal(exportCount(), 1);
-    const info = await chartInfo(page);
+    assert.equal(count("import"), 0);
+    assert.equal(count("export"), 0);
+
+    await page.click('.metric-tab[data-metric="import"]');
+    await waitMetricActive(page, "import");
+    assert.equal(count("import"), 1);
+    let info = await chartInfo(page);
     assert.equal(info.yTitle, "Tonnen pro Jahr");
     assert.equal(info.labels[0], 2010);
     assert.equal(info.labels[info.labels.length - 1], 2020);
-    const germany = info.datasets.find((dataset) => dataset.label === "Germany");
+    let germany = info.datasets.find((dataset) => dataset.label === "Germany");
+    assert.ok(germany, "Germany fehlt im Import-Diagramm");
+    assert.equal(germany.data[info.labels.indexOf(2020)], 12345.679);
+
+    await page.click('.metric-tab[data-metric="export"]');
+    await waitMetricActive(page, "export");
+    assert.equal(count("export"), 1);
+    info = await chartInfo(page);
+    assert.equal(info.yTitle, "Tonnen pro Jahr");
+    germany = info.datasets.find((dataset) => dataset.label === "Germany");
     assert.ok(germany, "Germany fehlt im Export-Diagramm");
     assert.equal(germany.data[info.labels.indexOf(2020)], 30554.441);
     assert.ok(
@@ -749,13 +709,16 @@ test("TD-T9-11 Vierte Metrik, Slice lazy geladen", async () => {
 
     await page.click('.metric-tab[data-metric="production"]');
     await waitMetricActive(page, "production");
+    await page.click('.metric-tab[data-metric="import"]');
+    await waitMetricActive(page, "import");
     await page.click('.metric-tab[data-metric="export"]');
     await waitMetricActive(page, "export");
-    assert.equal(exportCount(), 1, "zweiter Wechsel muss aus dem Cache kommen");
+    assert.equal(count("import"), 1, "zweiter Import-Wechsel muss aus dem Cache kommen");
+    assert.equal(count("export"), 1, "zweiter Export-Wechsel muss aus dem Cache kommen");
   });
 });
 
-test("TD-T9-12 Anzeige t → Barrel an der DE-2020-Fixturezeile", async () => {
+test("TD-T9-12 Anzeige t → Barrel für beide Handels-Slices", async () => {
   await withPage(async ({ page }) => {
     await page.click('.metric-tab[data-metric="export"]');
     await waitMetricActive(page, "export");
@@ -773,21 +736,46 @@ test("TD-T9-12 Anzeige t → Barrel an der DE-2020-Fixturezeile", async () => {
     assert.equal(germany[2], "4.168,4");
     info = await chartInfo(page);
     assert.equal(info.yTitle, "Barrel pro Jahr");
-    const tooltip = await tooltipAt(page, "Germany", 2020);
+    let tooltip = await tooltipAt(page, "Germany", 2020);
     assert.ok(tooltip && tooltip.opacity > 0);
     assert.match(tooltip.lines, /4\.168,4/);
+    assert.match(tooltip.lines, /Barrel pro Jahr/);
+
+    await page.check('input[name="unit"][value="tonnes"]');
+    await page.click('.metric-tab[data-metric="import"]');
+    await waitMetricActive(page, "import");
+    await selectYear(page, 2020);
+    rows = await tableRows(page);
+    germany = rows.find((row) => row[1].startsWith("Germany"));
+    assert.ok(germany, "Germany fehlt in der Import-Tabelle 2020");
+    assert.equal(germany[2], "12.345,7");
+    info = await chartInfo(page);
+    assert.equal(info.yTitle, "Tonnen pro Jahr");
+
+    await page.check('input[name="unit"][value="barrels"]');
+    rows = await tableRows(page);
+    germany = rows.find((row) => row[1].startsWith("Germany"));
+    assert.equal(germany[2], "1.684,3");
+    info = await chartInfo(page);
+    assert.equal(info.yTitle, "Barrel pro Jahr");
+    tooltip = await tooltipAt(page, "Germany", 2020);
+    assert.ok(tooltip && tooltip.opacity > 0);
+    assert.match(tooltip.lines, /1\.684,3/);
     assert.match(tooltip.lines, /Barrel pro Jahr/);
   });
 });
 
-test("TD-T9-13 Quellenausweis und Umfangs-Hinweis", async () => {
+test("TD-T9-13 Quellenausweis und Rohöl-Hinweis", async () => {
   await withPage(async ({ page }) => {
     const footerText = (await page.textContent("#sources")).replace(/\s+/g, " ").trim();
+    assert.match(footerText, /Our World in Data, CC BY 4\.0/);
     assert.match(footerText, /UN Comtrade/);
     assert.match(footerText, /HS-Code 2709|HS 2709/);
     assert.match(footerText, /Rohöl/);
-    assert.match(footerText, /Ölprodukte/);
-    assert.match(footerText, /Ölimport/);
+    assert.match(footerText, /enger/);
+    assert.match(footerText, /Kondensate/);
+    assert.match(footerText, /NGLs/);
+    assert.match(footerText, /Öl-Import und Öl-Export|Ölimport/);
     const metadata = await (await fetch(`${baseUrl}/data/metadata.json`)).json();
     const comtrade = metadata.sources.comtrade;
     assert.ok(footerText.includes(comtrade.retrieved));
@@ -798,6 +786,10 @@ test("TD-T9-13 Quellenausweis und Umfangs-Hinweis", async () => {
     assert.equal(
       await page.getAttribute("#link-comtrade-license", "href"),
       comtrade.license_url,
+    );
+    assert.equal(
+      await page.getAttribute("#link-license", "href"),
+      metadata.sources.owid.license_url,
     );
   });
 });

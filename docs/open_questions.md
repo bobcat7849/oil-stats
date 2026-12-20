@@ -25,9 +25,9 @@ Das bestätigte Repo github.com/owid/energy-data ist seit dem 2026-12-15 archivi
 
 **Assumed:** Öl-Außenhandel komplett über die Zweitquelle EIA International Data API (activityId «Imports» bzw. «Exports», productId «Petroleum and other liquids»).  
 
-**Answer:** Option (b): Öl-Import bleibt bei der EIA International Data API (activityId «3 – Imports», productId «5 – Petroleum and other liquids», TBPD); Öl-Export wechselt zu UN Comtrade (HS-Code 2709, nur Rohöl, kg, im Build-Schritt zu Tonnen umgerechnet — ADR-006).  
+**Answer:** Öl-Import und Öl-Export kommen aus UN Comtrade (HS-Code 2709, nur Rohöl, flowCode «M» bzw. «X», kg, im Build-Schritt zu Tonnen umgerechnet — ADR-006). Weg zur Entscheidung: zunächst Option (b) (Öl-Import EIA, Öl-Export Comtrade), korrigiert nach dem Live-Befund vom 2026-12-20 — die EIA-v2-Route liefert unter activityId «3 – Imports» keine Erdöl-Reihen (productId 5 und 53 × activityId 3 leer, Facetliste vollständig mit nur 1/2/3/5, Petroleum-Routen nur für die USA); Produkteinhaber-Entscheidung: beide Handelsflüsse aus UN Comtrade, EIA vollständig entfernt.  
 **Answered by:** Produkteinhaber, 2026-12-20  
-**Resolved in:** FR-007, C-003, FR-009, ADR-006, OQ-005  
+**Resolved in:** FR-007, C-003, FR-009, FR-010, C-002, C-006, ADR-006, OQ-005  
 
 Bisheriger Stand (Produkteinhaber-Entscheid vom 2026-12-20): Öl-Außenhandel komplett über die Zweitquelle EIA International Data API (`https://api.eia.gov/v2/international/data`, frequency=annual, activityId «Imports» bzw. «Exports», productId «Petroleum and other liquids»). Aktueller Stand (Engineer-Recherche, 2026-12-20): Für activityId sind nur die Werte `1 Production`, `2 Consumption`, `3 Imports` und `5 Stocks, OECD` verifiziert — ein Wert `Exports` fehlt in der Facetliste. Die APIv2-Doku belegt, dass ungültige Facet-Werte keine Fehlermeldung, sondern leere Ergebnismengen liefern und Facet-Abfragen auf ~5000 Zeilen begrenzt sind; die v1-Serienliste des EIA-Katalogs führt jedoch Export-Serien („Exports of Crude Oil and Petroleum Products by Destination"), d.h. Exports dürften unter bislang nicht verifizierten IDs/Produkten existieren. Optionen für den Produkteinhaber: (a) Exports über weitere Facet-Seiten bzw. andere productId-Varianten mit einem registrierten EIA-API-Key verifizieren, sobald das 429-Rate-Limit resettet ist; (b) Exports über eine dritte Quelle ergänzen (UN Comtrade, Warengruppe HS-Code 2709); (c) Export-Metrik MVP-seitig streichen und FR-007 auf nur Import einschränken. Empfehlung: erst (a) klären, sonst (b), sonst (c).
 
@@ -57,7 +57,7 @@ Der OWID-Datensatz liefert alle Ölwerte in TWh; der Projektkurz verlangt die An
 **Answered by:** Produkteinhaber, 2026-12-20  
 **Resolved in:** FR-002 (docs/requirements.md), C-004  
 
-C-004 legt die UI-Sprache Deutsch fest; der OWIDDatensatz liefert Ländernamen nur auf Englisch. Lesarten: (a) Quellnamen unverändert zeigen — kein Zusatzaufwand, wirkt in einer deutschen UI unvollständig; (b) deutsche Namen per Zuordnungstabelle im Build-Schritt (~220 Einträge, z. B. «Germany» → «Deutschland») — Konsistenz mit der deutschen UI. Empfehlung war (b); der Produkteinhaber hat sich bewusst für (a) entschieden.
+C-004 legt die UI-Sprache Deutsch fest; der OWID-Datensatz liefert Ländernamen nur auf Englisch. Lesarten: (a) Quellnamen unverändert zeigen — kein Zusatzaufwand, wirkt in einer deutschen UI unvollständig; (b) deutsche Namen per Zuordnungstabelle im Build-Schritt (~220 Einträge, z. B. «Germany» → «Deutschland») — Konsistenz mit der deutschen UI. Empfehlung war (b); der Produkteinhaber hat sich bewusst für (a) entschieden.
 
 ## OQ-005: Mit welchen HS-Codes wird der Öl-Außenhandel abgedeckt?
 
@@ -67,11 +67,11 @@ C-004 legt die UI-Sprache Deutsch fest; der OWIDDatensatz liefert Ländernamen n
 **Status:** Resolved  
 **Assumed:** Export-Metrik umfasst nur Rohöl (HS-Code 2709); die ergänzende Abdeckung um HS-Code 2710 (raffinierte Produkte) wurde abgelehnt.  
 
-**Answer:** Nur Rohöl (HS-Code 2709) als Export-Metrik; alternative ergänzende HS-2710-Abdeckung abgelehnt. Der Umfangsunterschied zur Import-Metrik (EIA «Petroleum and other liquids» = Rohöl + Produkte) wird im Footer/Quellenbereich der Seite ausgewiesen (siehe FR-010).  
+**Answer:** Nur Rohöl (HS-Code 2709) als Handelsmetrik — Import und Export; alternative ergänzende HS-2710-Abdeckung abgelehnt. Der Umfangsunterschied zu den OWID-Metriken (Ölverbrauch und -produktion umfassen mehr als Rohöl) wird im Footer/Quellenbereich der Seite ausgewiesen (siehe FR-010).  
 **Answered by:** Produkteinhaber, 2026-12-20  
 **Resolved in:** FR-007, C-003, FR-009, FR-010, docs/glossary.md (Region)  
 
-Offener Punkt (NICHT blockierend): die exakte Comtrade-Endpunkt-Syntax ist noch nicht verifiziert — die offiziellen Doku-Seiten antworteten mit 404 bzw. leerem Inhalt; der Build prüft sie beim ersten Ausführen automatisch und bricht bei falscher Route kontrolliert ab (analog ADR-005). Die unverifizierten Annahmen (all-Chunk ≤ 500 Reporter je Jahr, reporterISO-Belegung, Kosovo «XKX», Live-Route der Subscription-API) trägt OQ-006.
+Offener Punkt (NICHT blockierend): die Live-Verifikation der Comtrade-Route erfolgt beim ersten Build — die keylose Preview-Route bestätigte bereits ADR-006, die Subscription-Route noch nicht; der Build bricht bei Abweichung kontrolliert ab (nach dem ADR-006-Muster). Die unverifizierten Annahmen (all-Chunk ≤ 500 Reporter je Jahr und Flow, reporterISO-Belegung, Kosovo «XKX», Live-Route der Subscription-API) trägt OQ-006 — sie gelten für beide Flows.
 
 ## OQ-006: Welche Comtrade-Annahmen prüft der erste Live-Build?
 
@@ -80,4 +80,4 @@ Offener Punkt (NICHT blockierend): die exakte Comtrade-Endpunkt-Syntax ist noch 
 **Blocking:** No  
 **Status:** Open  
 
-ADR-006 legt den Export-Abruf fest (HS-Code 2709, je Jahr `reporterCode=all`, `period`, `partnerCode=0`, `flowCode=X`, Subscription-Route `https://comtradeapi.un.org/data/v1/get/C/A/HS` mit `COMTRADE_SUBSCRIPTION_KEY`). Vier Annahmen sind noch nicht live verifiziert; der erste Live-Build prüft sie und bricht bei Abweichung kontrolliert ab (NFR-005, analog ADR-005): (1) `reporterCode=all` liefert je Jahr alle Reporter in einem Chunk unter der 500er-Grenze; (2) `reporterISO` ist je Zeile mit dem ISO-3-Code belegt (Zuordnung gegen den OWID-`iso_code`); (3) Kosovo ist als Reporter greifbar (Reportercode 383, erwartetes `reporterISO` «XKX», Konstante in oilstats/config.py); (4) die Live-Route der Subscription-API antwortet mit den erwarteten Feldern (`refYear`, `reporterISO`, `netWgt`, `isAggregate`). Die Korrektur ist im Abbruchsfall je ein Konstanten-Eintrag plus erneuter Build (ADR-006).
+ADR-006 legt den Abruf beider Handelsflüsse fest (HS-Code 2709, je Jahr `reporterCode=all`, `period`, `partnerCode=0`, `flowCode=M` für Import und `X` für Export, Subscription-Route `https://comtradeapi.un.org/data/v1/get/C/A/HS` mit `COMTRADE_SUBSCRIPTION_KEY`). Vier Annahmen sind noch nicht live verifiziert — sie gelten für beide Flows (Import und Export); der erste Live-Build prüft sie und bricht bei Abweichung kontrolliert ab (NFR-005, nach dem ADR-006-Muster): (1) `reporterCode=all` liefert je Jahr und Flow alle Reporter in einem Chunk unter der 500er-Grenze, und `partnerCode=0` liefert auch für flowCode M die Welt-Aggregatzeile (Spiegel-Importe); (2) `reporterISO` ist je Zeile mit dem ISO-3-Code belegt (Zuordnung gegen den OWID-`iso_code`); (3) Kosovo ist als Reporter greifbar (Reportercode 383, erwartetes `reporterISO` «XKX», Konstante in oilstats/config.py); (4) die Live-Route der Subscription-API antwortet mit den erwarteten Feldern (`refYear`, `reporterISO`, `netWgt`, `isAggregate`). Die Korrektur ist im Abbruchsfall je ein Konstanten-Eintrag plus erneuter Build (ADR-006).

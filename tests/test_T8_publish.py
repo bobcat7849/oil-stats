@@ -11,7 +11,6 @@ from pathlib import Path
 
 from support import (
     COMTRADE_FIXTURE_DIR,
-    EIA_FIXTURE_DIR,
     OWID_FIXTURE,
     ROOT,
     clean_env,
@@ -61,8 +60,6 @@ class T8PublishTests(unittest.TestCase):
                     str(script),
                     "--owid-csv",
                     str(OWID_FIXTURE),
-                    "--eia-fixture-dir",
-                    str(EIA_FIXTURE_DIR),
                     "--comtrade-fixture-dir",
                     str(COMTRADE_FIXTURE_DIR),
                     "--publish",
@@ -116,8 +113,6 @@ class T8PublishTests(unittest.TestCase):
                     str(out),
                     "--owid-csv",
                     str(OWID_FIXTURE),
-                    "--eia-fixture-dir",
-                    str(EIA_FIXTURE_DIR),
                     "--comtrade-fixture-dir",
                     str(COMTRADE_FIXTURE_DIR),
                 ],

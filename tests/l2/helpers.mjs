@@ -7,7 +7,6 @@ import { chromium } from "playwright";
 
 export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const BASE_OWID = path.join(ROOT, "tests", "fixtures", "owid_min.csv");
-export const BASE_EIA = path.join(ROOT, "tests", "fixtures", "eia");
 export const BASE_COMTRADE = path.join(ROOT, "tests", "fixtures", "comtrade");
 export const BASE_PUBLISH = path.join(ROOT, "publish");
 
@@ -35,7 +34,6 @@ function runFixtureBuild({ csvContent = null, outDir }) {
     fs.writeFileSync(csvPath, csvContent, "utf8");
   }
   const env = { ...process.env };
-  delete env.EIA_API_KEY;
   delete env.COMTRADE_SUBSCRIPTION_KEY;
   const result = spawnSync(
     "python3",
@@ -43,8 +41,6 @@ function runFixtureBuild({ csvContent = null, outDir }) {
       path.join(ROOT, "scripts", "build_data.py"),
       "--owid-csv",
       csvPath,
-      "--eia-fixture-dir",
-      BASE_EIA,
       "--comtrade-fixture-dir",
       BASE_COMTRADE,
       "--out-dir",

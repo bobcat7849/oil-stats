@@ -53,12 +53,10 @@ const elements = {
   top10List: document.getElementById("top10-list"),
   footerLinkOwid: document.getElementById("link-owid"),
   footerLinkLicense: document.getElementById("link-license"),
-  footerLinkEia: document.getElementById("link-eia"),
   footerLinkComtrade: document.getElementById("link-comtrade"),
   footerLinkComtradeLicense: document.getElementById("link-comtrade-license"),
   owidRetrieved: document.getElementById("owid-retrieved"),
   owidRelease: document.getElementById("owid-release"),
-  eiaRetrieved: document.getElementById("eia-retrieved"),
   comtradeRetrieved: document.getElementById("comtrade-retrieved"),
   unitFactors: document.getElementById("unit-factors"),
 };
@@ -145,16 +143,12 @@ function defaultSelectedFor(entries) {
 function renderFooter() {
   if (!state.metadata) return;
   const owid = state.metadata.sources?.owid || {};
-  const eia = state.metadata.sources?.eia || {};
   const comtrade = state.metadata.sources?.comtrade || {};
   if (owid.release_url && elements.footerLinkOwid) {
     elements.footerLinkOwid.href = owid.release_url;
   }
   if (owid.license_url && elements.footerLinkLicense) {
     elements.footerLinkLicense.href = owid.license_url;
-  }
-  if (eia.url && elements.footerLinkEia) {
-    elements.footerLinkEia.href = eia.url;
   }
   if (comtrade.url && elements.footerLinkComtrade) {
     elements.footerLinkComtrade.href = comtrade.url;
@@ -169,9 +163,6 @@ function renderFooter() {
   if (elements.owidRelease) {
     elements.owidRelease.href = owid.release_url || elements.owidRelease.href;
     elements.owidRelease.textContent = owid.release_url || "Release";
-  }
-  if (elements.eiaRetrieved) {
-    elements.eiaRetrieved.textContent = eia.retrieved || "";
   }
   if (elements.comtradeRetrieved) {
     elements.comtradeRetrieved.textContent = comtrade.retrieved || "";
@@ -188,10 +179,8 @@ function renderFactors() {
   const factors = state.metadata.factors || {};
   const twh = factorFormatter.format(factors.twh_to_tonnes);
   const t2b = factorFormatter.format(factors.tonnes_to_barrels);
-  const tbpd = factorFormatter.format(factors.tbpd_to_barrels_per_year);
   elements.unitFactors.textContent =
-    `Umrechnung: 1 TWh × ${twh} = Tonnen; Tonnen ÷ ${t2b} = Barrel; ` +
-    `1 TBPD × ${tbpd} = Barrel pro Jahr.`;
+    `Umrechnung: 1 TWh × ${twh} = Tonnen; Tonnen ÷ ${t2b} = Barrel.`;
 }
 
 function renderTabs() {

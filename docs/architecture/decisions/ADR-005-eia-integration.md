@@ -1,6 +1,8 @@
 # ADR-005: EIA-Integration mit Facet-Verifikation vor jedem Datenabruf
 
-**Status:** Akzeptiert, 2026-12-20 — Export-Anteil am selben Tag durch ADR-006 ersetzt: EIA liefert nur noch den Ölimport
+**Status:** Superseded by ADR-006 (2026-12-20)
+
+Supersediert am 2026-12-20: Verifiziert liefert die EIA-v2-Route KEINE Erdöl-Importreihen (Live-Probe: activityId 3 × productId 5 und 53 → total 0; die Facetliste ist vollständig 1/2/3/5; Petroleum-Routen der EIA decken nur die USA) — EIA-Entfall per Produkteinhaber-Entscheidung, Ölimport und Ölexport kommen aus UN Comtrade (ADR-006); das Modul `oilstats/sources/eia.py` wird entfernt, und die frühere Routenkorrektur unten (Facet-Route ohne `/data`-Segment) ist damit hinfällig. Der Inhalt darunter bleibt unverändert.
 **Date:** 2026-12-20
 **Requirements:** FR-007, FR-008, FR-009, NFR-005, C-003, C-006
 

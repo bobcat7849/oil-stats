@@ -58,15 +58,9 @@ def build_metric_slice(
 def build_metadata(
     *,
     owid_retrieved: str,
-    eia_retrieved: str,
-    eia_facets: Mapping[str, object],
     comtrade_retrieved: str,
     comtrade: ComtradeData,
 ) -> dict[str, object]:
-    raw_activity = eia_facets.get("activityId")
-    activity: dict[str, str] = {}
-    if isinstance(raw_activity, dict):
-        activity = {str(key): str(value) for key, value in raw_activity.items()}
     return {
         "sources": {
             "owid": {
@@ -77,16 +71,6 @@ def build_metadata(
                 "license": OWID_LICENSE,
                 "license_url": OWID_LICENSE_URL,
                 "attribution": f"{OWID_SOURCE_NAME}, {OWID_LICENSE}",
-            },
-            "eia": {
-                "name": "U.S. Energy Information Administration (EIA)",
-                "dataset": "International Data API",
-                "url": "https://api.eia.gov/v2/international/data",
-                "retrieved": eia_retrieved,
-                "facets": {
-                    "productId": str(eia_facets.get("productId", "")),
-                    "activityId": activity,
-                },
             },
             "comtrade": {
                 "name": "UN Comtrade",
@@ -100,7 +84,7 @@ def build_metadata(
                 "hs_code": comtrade.hs_code,
                 "partner_code": comtrade.partner_code,
                 "reporter_code": comtrade.reporter_code,
-                "flow_code": comtrade.flow_code,
+                "flow_codes": dict(comtrade.flow_codes),
                 "kosovo_reporter_code": str(KOSOVO["comtrade_reporter_code"]),
                 "kosovo_reporter_iso": str(KOSOVO["comtrade_iso_code"]),
             },
