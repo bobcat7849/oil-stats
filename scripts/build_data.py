@@ -36,7 +36,7 @@ def run(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--dotenv-path",
-        help="Pfad zur .env-Datei (Standard: .env im Repo-Wurzelverzeichnis).",
+        help="Pfad zur .env-Datei (Standard: .env im Repo-Wurzelverzeichnis; im --publish-only-Modus ohne Wirkung).",
     )
     parser.add_argument(
         "--publish",

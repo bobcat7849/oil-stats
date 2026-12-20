@@ -34,17 +34,18 @@ def _utc_today() -> str:
     return datetime.now(UTC).date().isoformat()
 
 
-def _copy_site_to_staging(staging: Path) -> None:
+def _copy_site_to_staging(staging: Path, *, include_data: bool = True) -> None:
     if not SITE_DIR.is_dir():
         raise BuildError(f"Seitenverzeichnis fehlt: {SITE_DIR}")
-    shutil.copytree(SITE_DIR, staging, dirs_exist_ok=True)
+    ignore = None if include_data else shutil.ignore_patterns("data")
+    shutil.copytree(SITE_DIR, staging, dirs_exist_ok=True, ignore=ignore)
     (staging / ".nojekyll").write_text("", encoding="utf-8")
 
 
 def assemble_site(out_dir: Path | None = None) -> None:
     """Assembliert nur die Seite nach out_dir; vorhandene Daten bleiben unangetastet."""
     out = Path(out_dir) if out_dir is not None else PUBLISH_DIR
-    _copy_site_to_staging(out)
+    _copy_site_to_staging(out, include_data=False)
 
 
 def _owid_years(owid: OwidData) -> list[int]:

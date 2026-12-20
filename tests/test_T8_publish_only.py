@@ -149,6 +149,35 @@ class T8PublishOnlyTests(unittest.TestCase):
                     assemble_mock.assert_not_called()
                     self.assertFalse(out.exists())
 
+    def test_publish_only_05_site_data_wird_niemals_kopiert(self) -> None:
+        # Kollisionsfall: selbst wenn site/data je Datei enthielte, darf der
+        # publish-only-Pfad out/data nicht überschreiben (FR-009-Garantie).
+        from oilstats import build as build_module
+
+        with tempfile.TemporaryDirectory() as tmp_name:
+            tmp = Path(tmp_name)
+            fake_site = tmp / "site"
+            (fake_site / "data").mkdir(parents=True)
+            (fake_site / "index.html").write_text("<html>fake</html>", encoding="utf-8")
+            fake_payload = b'["fake-site"]'
+            (fake_site / "data" / "countries.json").write_bytes(fake_payload)
+            out = tmp / "out"
+            (out / "data").mkdir(parents=True)
+            echt_payload = b'["echt"]'
+            (out / "data" / "countries.json").write_bytes(echt_payload)
+
+            with mock.patch.object(build_module, "SITE_DIR", fake_site):
+                build_module.assemble_site(out)
+
+            self.assertEqual(
+                (out / "data" / "countries.json").read_bytes(), echt_payload
+            )
+            self.assertEqual(
+                (out / "index.html").read_text(encoding="utf-8"), "<html>fake</html>"
+            )
+            self.assertTrue((out / ".nojekyll").is_file())
+            self.assertFalse((out / "data" / "production.json").exists())
+
     def test_publish_only_04_deterministischer_baum(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_name:
             tmp = Path(tmp_name)
