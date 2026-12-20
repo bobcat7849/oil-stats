@@ -1,6 +1,6 @@
 {
   "elapsedTime": "0.012",
-  "count": 15,
+  "count": 18,
   "data": [
     {
       "refYear": 2010,
@@ -251,6 +251,57 @@
       "motCode": 3200,
       "partner2Code": 0,
       "netWgt": 53.0,
+      "primaryValue": 1000000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2002,
+      "period": "2002",
+      "reporterCode": 724,
+      "reporterISO": null,
+      "reporterDesc": null,
+      "partnerCode": 0,
+      "customsCode": "C00",
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "classificationCode": "H2",
+      "motCode": 0,
+      "partner2Code": 842,
+      "netWgt": 1000000.0,
+      "primaryValue": 1000000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2002,
+      "period": "2002",
+      "reporterCode": 724,
+      "reporterISO": null,
+      "reporterDesc": null,
+      "partnerCode": 0,
+      "customsCode": "C00",
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "classificationCode": "H2",
+      "motCode": 0,
+      "partner2Code": 170,
+      "netWgt": 2500000.0,
+      "primaryValue": 1000000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2002,
+      "period": "2002",
+      "reporterCode": 724,
+      "reporterISO": null,
+      "reporterDesc": null,
+      "partnerCode": 0,
+      "customsCode": "C00",
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "classificationCode": "H2",
+      "motCode": 0,
+      "partner2Code": 760,
+      "netWgt": 500000.0,
       "primaryValue": 1000000,
       "isAggregate": true
     }

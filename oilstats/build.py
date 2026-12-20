@@ -155,8 +155,8 @@ def build_project(
         )
         print(
             f"Comtrade ({metric}): "
-            f"{comtrade.skipped_ambiguous_regimes.get(metric, 0)} "
-            "Land-Jahr mit mehrdeutigen Regime-Zeilen übersprungen"
+            f"{comtrade.skipped_ambiguous_c00.get(metric, 0)} "
+            "Land-Jahr mit mehrdeutigen C00-Zeilen übersprungen"
         )
         print(
             f"Comtrade ({metric}): "

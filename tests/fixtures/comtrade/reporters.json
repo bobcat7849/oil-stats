@@ -1540,5 +1540,11 @@
     "reporterDesc": "Zimbabwe",
     "reporterCodeIsoAlpha2": "ZW",
     "reporterCodeIsoAlpha3": "ZWE"
+  },
+  {
+    "reporterCode": 724,
+    "reporterDesc": "Spain",
+    "reporterCodeIsoAlpha2": "ES",
+    "reporterCodeIsoAlpha3": "ESP"
   }
 ]

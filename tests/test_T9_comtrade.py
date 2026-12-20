@@ -1086,9 +1086,9 @@ class T9ComtradeBuildTests(unittest.TestCase):
                     "netWgt übersprungen",
                 )
 
-    def test_T9_20_abbruch_bei_mehrdeutigen_netwgt_zeilen(self) -> None:
+    def test_T9_20_mehrdeutige_netwgt_zeilen_werden_luecke(self) -> None:
         for metric, code in FLOWS:
-            for variante, rows, detail, values in (
+            for variante, rows in (
                 (
                     "mehrere_motcode_0",
                     [
@@ -1109,8 +1109,6 @@ class T9ComtradeBuildTests(unittest.TestCase):
                             partner2_code=0,
                         ),
                     ],
-                    "mit motCode 0 und partner2Code 0",
-                    ("1000000", "2000000"),
                 ),
                 (
                     "mehrere_motcode_0_ohne_partner2_0",
@@ -1132,8 +1130,6 @@ class T9ComtradeBuildTests(unittest.TestCase):
                             partner2_code=999,
                         ),
                     ],
-                    "mit motCode 0 ohne partner2Code 0",
-                    ("1000000", "2000000"),
                 ),
                 (
                     "identische_motcode_0_zeilen",
@@ -1155,8 +1151,6 @@ class T9ComtradeBuildTests(unittest.TestCase):
                             partner2_code=0,
                         ),
                     ],
-                    "mit motCode 0 und partner2Code 0",
-                    ("1000000",),
                 ),
             ):
                 with (
@@ -1172,17 +1166,22 @@ class T9ComtradeBuildTests(unittest.TestCase):
                     )
                     out = tmp / "out"
                     result = run_build(out, comtrade_fixture_dir=fixture_dir)
-                    self.assertNotEqual(result.returncode, 0)
-                    message = result.stderr
-                    self.assertIn("mehrdeutige C00-Gesamtzeile", message)
-                    self.assertIn(detail, message)
-                    self.assertIn("276", message)
-                    for value in values:
-                        self.assertIn(value, message)
-                    self.assertIn("2020", message)
-                    self.assertIn(f"Flow {metric}", message)
-                    self.assertIn("curl", message)
-                    self.assertFalse(out.exists())
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    by_name = {
+                        entry["n"]: entry
+                        for entry in json.loads(
+                            (out / "data" / f"{metric}.json").read_text(
+                                encoding="utf-8"
+                            )
+                        )
+                    }
+                    self.assertNotIn("Germany", by_name)
+                    self.assertNotIn("mehrdeutige C00-Gesamtzeile", result.stderr)
+                    self.assertRegex(
+                        result.stdout,
+                        rf"Comtrade \({metric}\): 1 Land-Jahr mit mehrdeutigen "
+                        "C00-Zeilen übersprungen",
+                    )
 
     def test_T9_21_partner2code_0_praeferenz(self) -> None:
         # Live-Befund Reporter 426 = Lesotho, Jahr 2000, Flow Import:
@@ -1240,8 +1239,55 @@ class T9ComtradeBuildTests(unittest.TestCase):
             self.assertEqual(import_by_name["Germany"]["v"][-1], 12345.679)
             self.assertRegex(
                 result.stdout,
-                r"Comtrade \(import\): 1 Land-Jahr mit mehrdeutigen "
-                "Regime-Zeilen übersprungen",
+                r"Comtrade \(import\): 2 Land-Jahr mit mehrdeutigen "
+                "C00-Zeilen übersprungen",
+            )
+
+    def test_T9_23_luecke_spanien_2002_nach_voller_praeferenzkette(self) -> None:
+        # Live-Befund Reporter 724 = Spanien, Jahr 2002, Flow Import:
+        # drei netWgt-tragende motCode-0-C00-Zeilen auf H2 mit partner2Code
+        # 842/170/760 und unterschiedlichem netWgt, keine partner2-0-Zeile.
+        with tempfile.TemporaryDirectory() as tmp_name:
+            tmp = Path(tmp_name)
+            owid_csv = tmp / "owid.csv"
+            extra = "Spain,2002,ESP,30000000,0.1,0.1,1.0\n"
+            owid_csv.write_text(
+                OWID_FIXTURE.read_text(encoding="utf-8").rstrip("\n") + "\n" + extra,
+                encoding="utf-8",
+            )
+            out = tmp / "out"
+            result = run_build(out, owid_csv=owid_csv)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            import_by_name = {
+                entry["n"]: entry
+                for entry in json.loads(
+                    (out / "data" / "import.json").read_text(encoding="utf-8")
+                )
+            }
+            export_by_name = {
+                entry["n"]: entry
+                for entry in json.loads(
+                    (out / "data" / "export.json").read_text(encoding="utf-8")
+                )
+            }
+            self.assertNotIn("Spain", import_by_name)
+            self.assertEqual(import_by_name["France"]["v"], [4000.0])
+            self.assertEqual(import_by_name["Germany"]["s"], 2010)
+            self.assertEqual(import_by_name["Germany"]["v"][0], 10000.0)
+            self.assertEqual(import_by_name["Germany"]["v"][-1], 12345.679)
+            self.assertEqual(export_by_name["France"]["v"], [2500.0])
+            self.assertEqual(export_by_name["Germany"]["s"], 2010)
+            self.assertEqual(export_by_name["Germany"]["v"][0], 20000.0)
+            self.assertEqual(export_by_name["Germany"]["v"][-1], 30554.441)
+            self.assertRegex(
+                result.stdout,
+                r"Comtrade \(import\): 2 Land-Jahr mit mehrdeutigen "
+                "C00-Zeilen übersprungen",
+            )
+            self.assertRegex(
+                result.stdout,
+                r"Comtrade \(export\): 0 Land-Jahr mit mehrdeutigen "
+                "C00-Zeilen übersprungen",
             )
 
 
