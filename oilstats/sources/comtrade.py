@@ -57,6 +57,7 @@ class ComtradeData:
     skipped_reporter_codes: dict[str, list[str]] = field(default_factory=dict)
     skipped_missing_netwgt: dict[str, int] = field(default_factory=dict)
     skipped_gap_years: dict[str, int] = field(default_factory=dict)
+    skipped_ambiguous_regimes: dict[str, int] = field(default_factory=dict)
     skipped_other_mot: dict[str, int] = field(default_factory=dict)
     skipped_other_partner2: dict[str, int] = field(default_factory=dict)
     skipped_non_c00: dict[str, int] = field(default_factory=dict)
@@ -71,6 +72,7 @@ class _YearSelection:
     skipped_other_mot: int = 0
     skipped_other_partner2: int = 0
     skipped_gap_years: int = 0
+    skipped_ambiguous_regimes: int = 0
     skipped_no_revision: int = 0
 
 
@@ -488,8 +490,11 @@ class ComtradeClient:
                         f"motCode 0 ohne partner2Code 0"
                     )
             else:
-                ambiguous = netwgt_rows
-                detail = f"{len(netwgt_rows)} netWgt-tragende Zeilen ohne motCode 0"
+                # Mehrere netWgt-tragende C00-Zeilen ohne jede motCode-0-Zeile
+                # (verschiedene Transportregime, keine Gesamtzeile): FR-004-Lücke
+                # statt Abbruch (Produkteinhaber-Entscheid 2026-12-20, ADR-006).
+                selection.skipped_ambiguous_regimes += 1
+                continue
             found = json.dumps(ambiguous, ensure_ascii=False, sort_keys=True)
             raise BuildError(
                 f"Comtrade: mehrdeutige C00-Gesamtzeile (Flow {metric}, "
@@ -554,6 +559,7 @@ class ComtradeClient:
         skipped_reporter_codes: dict[str, list[str]] = {}
         skipped_missing_netwgt: dict[str, int] = {}
         skipped_gap_years: dict[str, int] = {}
+        skipped_ambiguous_regimes: dict[str, int] = {}
         skipped_other_mot: dict[str, int] = {}
         skipped_other_partner2: dict[str, int] = {}
         skipped_non_c00: dict[str, int] = {}
@@ -563,6 +569,7 @@ class ComtradeClient:
             series: dict[str, dict[int, float]] = {}
             missing_netwgt = 0
             gap_years = 0
+            ambiguous_regimes = 0
             other_mot = 0
             other_partner2 = 0
             non_c00 = 0
@@ -573,6 +580,7 @@ class ComtradeClient:
                 selection = self._select_rows_for_year(metric, year, rows)
                 missing_netwgt += selection.skipped_missing_netwgt
                 gap_years += selection.skipped_gap_years
+                ambiguous_regimes += selection.skipped_ambiguous_regimes
                 other_mot += selection.skipped_other_mot
                 other_partner2 += selection.skipped_other_partner2
                 non_c00 += selection.skipped_non_c00
@@ -591,6 +599,7 @@ class ComtradeClient:
             skipped_reporter_codes[metric] = sorted(skipped_codes)
             skipped_missing_netwgt[metric] = missing_netwgt
             skipped_gap_years[metric] = gap_years
+            skipped_ambiguous_regimes[metric] = ambiguous_regimes
             skipped_other_mot[metric] = other_mot
             skipped_other_partner2[metric] = other_partner2
             skipped_non_c00[metric] = non_c00
@@ -601,6 +610,7 @@ class ComtradeClient:
             skipped_reporter_codes=skipped_reporter_codes,
             skipped_missing_netwgt=skipped_missing_netwgt,
             skipped_gap_years=skipped_gap_years,
+            skipped_ambiguous_regimes=skipped_ambiguous_regimes,
             skipped_other_mot=skipped_other_mot,
             skipped_other_partner2=skipped_other_partner2,
             skipped_non_c00=skipped_non_c00,

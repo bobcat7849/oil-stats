@@ -1534,5 +1534,11 @@
     "reporterDesc": "Lesotho",
     "reporterCodeIsoAlpha2": "LS",
     "reporterCodeIsoAlpha3": "LSO"
+  },
+  {
+    "reporterCode": 716,
+    "reporterDesc": "Zimbabwe",
+    "reporterCodeIsoAlpha2": "ZW",
+    "reporterCodeIsoAlpha3": "ZWE"
   }
 ]

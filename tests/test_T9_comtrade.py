@@ -1,4 +1,4 @@
-"""L1 Build-Unit-Tests T9: UN Comtrade Import/Export (ADR-006, TD-T9-01…21)."""
+"""L1 Build-Unit-Tests T9: UN Comtrade Import/Export (ADR-006, TD-T9-01…22)."""
 
 from __future__ import annotations
 
@@ -1088,7 +1088,7 @@ class T9ComtradeBuildTests(unittest.TestCase):
 
     def test_T9_20_abbruch_bei_mehrdeutigen_netwgt_zeilen(self) -> None:
         for metric, code in FLOWS:
-            for variante, rows in (
+            for variante, rows, detail, values in (
                 (
                     "mehrere_motcode_0",
                     [
@@ -1109,25 +1109,54 @@ class T9ComtradeBuildTests(unittest.TestCase):
                             partner2_code=0,
                         ),
                     ],
+                    "mit motCode 0 und partner2Code 0",
+                    ("1000000", "2000000"),
                 ),
                 (
-                    "mehrere_ohne_motcode_0",
+                    "mehrere_motcode_0_ohne_partner2_0",
                     [
                         comtrade_row(
                             year=2020,
                             reporter=276,
                             netwgt=1000000.0,
                             flow=code,
-                            mot_code=1000,
+                            mot_code=0,
+                            partner2_code=710,
                         ),
                         comtrade_row(
                             year=2020,
                             reporter=276,
                             netwgt=2000000.0,
                             flow=code,
-                            mot_code=9900,
+                            mot_code=0,
+                            partner2_code=999,
                         ),
                     ],
+                    "mit motCode 0 ohne partner2Code 0",
+                    ("1000000", "2000000"),
+                ),
+                (
+                    "identische_motcode_0_zeilen",
+                    [
+                        comtrade_row(
+                            year=2020,
+                            reporter=276,
+                            netwgt=1000000.0,
+                            flow=code,
+                            mot_code=0,
+                            partner2_code=0,
+                        ),
+                        comtrade_row(
+                            year=2020,
+                            reporter=276,
+                            netwgt=1000000.0,
+                            flow=code,
+                            mot_code=0,
+                            partner2_code=0,
+                        ),
+                    ],
+                    "mit motCode 0 und partner2Code 0",
+                    ("1000000",),
                 ),
             ):
                 with (
@@ -1146,16 +1175,13 @@ class T9ComtradeBuildTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
                     message = result.stderr
                     self.assertIn("mehrdeutige C00-Gesamtzeile", message)
+                    self.assertIn(detail, message)
                     self.assertIn("276", message)
-                    self.assertIn("1000000", message)
-                    self.assertIn("2000000", message)
+                    for value in values:
+                        self.assertIn(value, message)
                     self.assertIn("2020", message)
                     self.assertIn(f"Flow {metric}", message)
                     self.assertIn("curl", message)
-                    if variante == "mehrere_motcode_0":
-                        self.assertIn("mit motCode 0", message)
-                    else:
-                        self.assertIn("ohne motCode 0", message)
                     self.assertFalse(out.exists())
 
     def test_T9_21_partner2code_0_praeferenz(self) -> None:
@@ -1185,6 +1211,37 @@ class T9ComtradeBuildTests(unittest.TestCase):
                 result.stdout,
                 r"Comtrade \(import\): 1 Zeile\(n\) mit partner2-Zerlegung "
                 "verworfen",
+            )
+
+    def test_T9_22_luecke_bei_mehrdeutigen_regime_zeilen(self) -> None:
+        # Live-Befund Reporter 716 = Simbabwe, Jahr 2001, Flow Import:
+        # zwei netWgt-tragende C00-Zeilen auf H1 (motCode 3100/3200,
+        # netWgt 5.400,0 / 53,0 kg), keine motCode-0-Gesamtzeile → FR-004-Lücke.
+        with tempfile.TemporaryDirectory() as tmp_name:
+            tmp = Path(tmp_name)
+            owid_csv = tmp / "owid.csv"
+            extra = "Zimbabwe,2001,ZWE,15000000,0.1,0.1,1.0\n"
+            owid_csv.write_text(
+                OWID_FIXTURE.read_text(encoding="utf-8").rstrip("\n") + "\n" + extra,
+                encoding="utf-8",
+            )
+            out = tmp / "out"
+            result = run_build(out, owid_csv=owid_csv)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            import_by_name = {
+                entry["n"]: entry
+                for entry in json.loads(
+                    (out / "data" / "import.json").read_text(encoding="utf-8")
+                )
+            }
+            self.assertNotIn("Zimbabwe", import_by_name)
+            self.assertEqual(import_by_name["France"]["v"], [4000.0])
+            self.assertEqual(import_by_name["Germany"]["s"], 2010)
+            self.assertEqual(import_by_name["Germany"]["v"][-1], 12345.679)
+            self.assertRegex(
+                result.stdout,
+                r"Comtrade \(import\): 1 Land-Jahr mit mehrdeutigen "
+                "Regime-Zeilen übersprungen",
             )
 
 

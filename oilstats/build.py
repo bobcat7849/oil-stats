@@ -155,6 +155,11 @@ def build_project(
         )
         print(
             f"Comtrade ({metric}): "
+            f"{comtrade.skipped_ambiguous_regimes.get(metric, 0)} "
+            "Land-Jahr mit mehrdeutigen Regime-Zeilen übersprungen"
+        )
+        print(
+            f"Comtrade ({metric}): "
             f"{comtrade.skipped_other_mot.get(metric, 0)} "
             "Zeile(n) anderer Transportregime (motCode) verworfen"
         )

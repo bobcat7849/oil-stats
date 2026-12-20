@@ -1,6 +1,6 @@
 {
   "elapsedTime": "0.012",
-  "count": 13,
+  "count": 15,
   "data": [
     {
       "refYear": 2010,
@@ -217,6 +217,40 @@
       "motCode": 0,
       "partner2Code": 710,
       "netWgt": 2226961.047,
+      "primaryValue": 1000000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2001,
+      "period": "2001",
+      "reporterCode": 716,
+      "reporterISO": null,
+      "reporterDesc": null,
+      "partnerCode": 0,
+      "customsCode": "C00",
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "classificationCode": "H1",
+      "motCode": 3100,
+      "partner2Code": 0,
+      "netWgt": 5400.0,
+      "primaryValue": 1000000,
+      "isAggregate": true
+    },
+    {
+      "refYear": 2001,
+      "period": "2001",
+      "reporterCode": 716,
+      "reporterISO": null,
+      "reporterDesc": null,
+      "partnerCode": 0,
+      "customsCode": "C00",
+      "cmdCode": "2709",
+      "flowCode": "M",
+      "classificationCode": "H1",
+      "motCode": 3200,
+      "partner2Code": 0,
+      "netWgt": 53.0,
       "primaryValue": 1000000,
       "isAggregate": true
     }
