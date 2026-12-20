@@ -10,7 +10,7 @@ FR-004 verlangt ein Liniendiagramm mit Achsenbeschriftung (Jahr × Anzeigeeinhei
 
 ## Entscheidung
 
-Chart.js v4, vendiert als UMD-Datei neben der Seite (kein CDN — NFR-003, gleiche Herkunft). Gemessene Größe 4.6.1: rund 205 KB minifiziert, rund 70 KB gzip. Eingebaute Tooltips, Legende und responsives Container-Resize (NFR-004). Lücken bleiben sichtbar, weil `null`-Werte die Linie unterbrechen (FR-004).
+Chart.js v4, vendiert als UMD-Datei neben der Seite (kein CDN — NFR-003, gleiche Herkunft). Vendiert ist Version 4.4.7 mit 205.615 Bytes minifiziert (rund 70 KB gzip) — keine Aktualisierung nötig. (Korrektur 2026-12-20: dieser ADR nannte zuvor fälschlich 4.6.1; die Zahl stammte aus bundlephobia, nicht aus der vendierten Datei.) Eingebaute Tooltips, Legende und responsives Container-Resize (NFR-004). Lücken bleiben sichtbar, weil `null`-Werte die Linie unterbrechen (FR-004).
 
 ## Konsequenzen
 

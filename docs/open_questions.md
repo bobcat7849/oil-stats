@@ -16,19 +16,14 @@ Questions about the specification that the specification does not answer yet. A 
 
 Das bestätigte Repo github.com/owid/energy-data ist seit dem 2026-12-15 archiviert. Die CSV bleibt unter der bestätigten URL abrufbar (verifiziert am 2026-12-20: 130 Spalten, 23.377 Datenzeilen, Ölwerte bis 2024), wird aber nie wieder aktualisiert (letzter Datenstand 2026-04-27). OWID selbst verweist auf das gepflegte Nachfolge-Release (CSV owid_energy.csv, Ölwerte bis 2025, laufende Updates; Methodenwechsel auf Totalenergieangebot statt Substitutionsmethode, Werte beider Releases sind nicht direkt vergleichbar). Lesarten: (a) beim bestätigten Legacy-Release bleiben — stabil, aber Datenstand dauerhaft auf 2024 eingefroren; (b) Wechsel auf das Nachfolge-Release — aktuell und künftig aktualisierbar, Build berücksichtigt umbenannte Spalten und Methodikwechsel. Empfehlung war (b); der Produkteinhaber hat (b) bestätigt.
 
-## OQ-002: Wie wird Öl-Außenhandel (Import/Export) bereitgestellt, den die fixierte Quelle nicht enthält?
+## OQ-002: Wie ist der Öl-Außenhandel umzusetzen, da die EIA-API keine Exports liefert?
 
 **Element:** FR-007  
-**Raised by:** /requirements, 2026-12-20  
+**Raised by:** /requirements, 2026-12-20 (erneut geöffnet nach Engineer-Umsetzung T1–T8)  
 **Blocking:** Yes  
-**Status:** Resolved  
-**Assumed:** Import/Export aus der Zweitquelle EIA International Data API aufbereiten und per Umrechnungsfaktor in Tonnen bzw. Barrel umrechnen.  
+**Status:** Open  
 
-**Answer:** Zweitquelle EIA International Data API (`https://api.eia.gov/v2/international/data`, activityId «Imports» bzw. «Exports», productId «Petroleum and other liquids», annual) für Öl-Import/-Export; Produktion/Verbrauch bleiben bei OWID. Verifikation am 2026-12-20 (per DEMO_KEY): Route aktiv, activityId «3 – Imports» in TBPD vorhanden für productId «78 – OECD imports» und «781–787 – … imports, by source»; activityId «Exports» und productId «5 – Petroleum and other liquids» (Gesamt-Import/-Export je Land) konnten wegen erschöpften API-Rate-Limits noch nicht abschliesend geprüft werden und sind beim Build-Schritt (FR-009) live nachzuverifizieren.  
-**Answered by:** Produkteinhaber, 2026-12-20  
-**Resolved in:** FR-007, C-003, FR-009, Datenquellen (docs/requirements.md)  
-
-Der Projektkurz legte fest, die Quelle enthalte pro Land und Jahr Öl-Produktion, -Verbrauch, -Import und -Export. Die Verifikation vom 2026-12-20 (CSV-Header des Legacy-Releases, dessen Codebuch sowie die Dokumentation des Nachfolge-Release und das SpaltenMapping) ergab: In keinem Release existieren Öl-Import/-ExportSpalten für einzelne Länder; sichtbar waren nur OECD bezogene «by source»-Importserien (productId 78, 781–787, TBPD). Lesarten: (a) Außnhandel aus MVP streichen; (b) NettoAussenhandel als Differenz Produktion − Verbrauch näherungsweise ableiten (verzerrt durch Lagerbestände und Raffineriegewinne); (c) Zweitquelle ergänzen — verstösst gegen die bestätigte Datenquellen-Entscheidung und erfordert eine ausdrückliche Freigabe. Empfehlung war (a); der Produkteinhaber hat sich für (c) mit der EIA International Data API entschieden und die Facet-Klärung beim Build eingeplant.
+Bisheriger Stand (Produkteinhaber-Entscheid vom 2026-12-20): Öl-Außenhandel komplett über die Zweitquelle EIA International Data API (`https://api.eia.gov/v2/international/data`, frequency=annual, activityId «Imports» bzw. «Exports», productId «Petroleum and other liquids»). Aktueller Stand (Engineer-Recherche, 2026-12-20): Für activityId sind nur die Werte `1 Production`, `2 Consumption`, `3 Imports` und `5 Stocks, OECD` verifiziert — ein Wert `Exports` fehlt in der Facetliste. Die APIv2-Doku belegt, dass ungültige Facet-Werte keine Fehlermeldung, sondern leere Ergebnismengen liefern und FacetAbfragen auf ~5000 Zeilen begrenzt sind; die v1-Serienliste des EIA-Katalogs führt jedoch ExportSerien („Exports of Crude Oil and Petroleum Products by Destination"), d.h. Exports dürften unter bislang nicht verifizierten IDs/Produkten existieren. Optionen für den Produkteinhaber: (a) Exports über weitere Facetseiten bzw. andere productIdVarianten mit einem registrierten EIA-APIKey verifizieren, sobald das 429-RateLimit resettet ist; (b) Exports über eine dritte Quelle ergänzen (UN Comtrade, Warengruppe HS-Code 2709); (c) ExportMetrik MVP-seitig streichen und FR-007 auf nur Import einschränken. Empfehlung: erst (a) klären, sonst (b), sonst (c).
 
 ## OQ-003: Mit welchen festen Faktoren wird TWh in Tonnen und Barrel umgerechnet?
 
@@ -52,8 +47,22 @@ Der OWIDDatensatz liefert alle Ölwerte in TWh; der Projektkurz verlangt die Anz
 **Status:** Resolved  
 **Assumed:** Die Länder- und Regionsnamen erscheinen im MVP wie in der Quelle (Englisch, z. B. «Germany»).  
 
-**Answer:** Länder- und Regionsnamen erscheinen wie in der Quelle in Englsisch — bewusst ohne Zuordnungstabelle (der Katalog enthält keine deutschen Namen); UI-Texte und Beschriftungen bleiben Deutsch (C-004).  
+**Answer:** Länder- und Regionsnamen erscheinen wie in der Quelle in Englsich — bewusst ohne Zuordnungstabelle (der Katalog enthält keine deutschen Namen); UI-Texte und Beschriftungen bleiben Deutsch (C-004).  
 **Answered by:** Produkteinhaber, 2026-12-20  
 **Resolved in:** FR-002 (docs/requirements.md), C-004  
 
 C-004 legt die UI-Sprache Deutsch fest; der OWIDDatensatz liefert Ländernamen nur auf Englisch. Lesarten: (a) Quellnamen unverändert zeigen — kein Zusatzaufwand, wirkt in einer deutschen UI unvollständig; (b) deutsche Namen per Zuordnungstabelle im BuildSchritt (~220 Einträge, z. B. «Germany» → «Deutschland») — Konsistenz mit der deutschen UI. Empfehlung war (b); der Produkteinhaber hat sich bewusst für (a) entschieden.
+
+## OQ-005: Mit welchen HS-Codes wird der Öl-Außenhandel abgedeckt?
+
+**Element:** FR-007  
+**Raised by:** /requirements, 2026-12-20(teilweise geklärt nach Implementierungs- und Verifikationsrunde)  
+**Blocking:** No  
+**Status:** Resolved  
+**Assumed:** Export-Metrik umfasst nur Rohöl (HS-Code 2709); die ergänzende Abdeckung um HS-Code 2710(raffinierte Produkte) wurde abgelehnt.  
+
+**Answer:** Nur Rohöl (HS-Code 2709) als Export-Metrik; alternative ergänzende HS-2710-Abdeckung abgelehnt. Der Umfangsunterschied zur ImportMetrik (EIA «Petroleum and other liquids» = Rohöl + Produkte) wird im Footer/Quellenbereich der Seite ausgewiesen(siehe FR-010).  
+**Answered by:** Produkteinhaber, 2026-12-20  
+**Resolved in:** FR-007, C-003, FR-009, FR-010, docs/glossary.md(Region)  
+
+Offener Punkt(NICHT blockierend): die exakte ComtradeEndpunktSyntax(ExportSerienAbruf, Reporting via) ist noch nicht verifiziert — die offiziellen DokuSeiten antworteten mit 404 bzw. leerem Inhalt; der Build wird sie beim ersten Ausführen automatisch prüfen und bei falscher Route abbrechen(analog ADR-005). Falls eine eigene OQNummer dafür nötig ist, wird OQ-006 eingerichtet.

@@ -1,6 +1,6 @@
 # Test-Design — oil-stats (Stage 3, QA)
 
-Design der Tests für die Tasks T1–T8 (docs/architecture/tasks.md). Grundlage: docs/requirements.md, docs/glossary.md, docs/architecture/overview.md, ADR-001…ADR-005. Der Entwurf ist vor der Implementierung entstanden; er prüft Code-Verhalten, nie den Inhalt mitgelieferter oder Live-Daten (kein Shipped-Data-Assertion, keine Netz-Zugriffe in Tests).
+Design der Tests für die Tasks T1–T9 (docs/architecture/tasks.md). Grundlage: docs/requirements.md, docs/glossary.md, docs/architecture/overview.md, ADR-001…ADR-006. Der Entwurf ist vor der Implementierung entstanden; er prüft Code-Verhalten, nie den Inhalt mitgelieferter oder Live-Daten (kein Shipped-Data-Assertion, keine Netz-Zugriffe in Tests).
 
 ## 0. Teststufen und Werkzeuge
 
@@ -14,7 +14,8 @@ Design der Tests für die Tasks T1–T8 (docs/architecture/tasks.md). Grundlage:
 Gemeinsame Fixtures (nur in `tests/`):
 - `tests/fixtures/owid_min.csv` — kleine CSV mit allen Pflichtspalten (`country`, `year`, `iso_code`, `oil_production_twh`, `oil_energy_twh`) plus ein bis zwei Nebenspalten, Zeilen: `Germany,DEU` 1965–2020 (Lücke 1990–1999 als `null`-Fall), `France,FRA` 2015–2020, `World,OWID_WRL` 1965–2020 (Region), `Kosovo,` (leeres `iso_code`, Eintrag kommt aus `oilstats/config.py`), Werte so gewählt, dass Rundung auf 3 Dezimalstellen greift (z. B. `123.4567`, `0.0000004`). TD-T5-03 ergänzt eine Zeile `Belgium,BEL` mit Wert 4,0 für 2020 (Gleichstand mit Germany, siehe dort).
 - `tests/fixtures/eia/*.json` — konservierte EIA-Antworten (Facet-Listen für `productId`/`activityId`, Datenseiten mit Paging-Markern, Fehlerkörper); der Test patcht `urllib.request` über einen injizierten Opener, der URL-Muster auf Fixtures mappt und für jede andere URL abbricht.
-- Vor jedem L2–L4-Lauf baut der Test `publish/` aus den Fixtures (`python3 scripts/build_data.py --owid-csv tests/fixtures/owid_min.csv --eia-fixture-dir tests/fixtures/eia` — wenn das Kommando anders aufgebaut ist, über die im Code vorhandene Einspeisemöglichkeit; andernfalls ist die Fixture-Einspeisung als Frage **FQ-1** zu klären).
+- `tests/fixtures/comtrade/*.json` — konservierte Comtrade-Antworten in der laut ADR-006 dokumentierten Form `{"elapsedTime","count","data":[…],"error"}`; Zeilen mit `refYear`/`period`, `reporterCode` (M49), `reporterISO`, `netWgt` (kg), `primaryValue`, `isAggregate` und `partnerCode=0`-Welt-Aggregatzeile je Reporter und Jahr; Seiten `data-export.json` plus `data-export-offset{n}.json`, einschließlich einer Zeile mit der live verifizierten Deutschland-2020-Werten (TD-T9-06); Patchmuster wie bei EIA, Einspeisung per `--comtrade-fixture-dir` (ADR-006).
+- Vor jedem L2–L4-Lauf baut der Test `publish/` aus den Fixtures (`python3 scripts/build_data.py --owid-csv tests/fixtures/owid_min.csv --eia-fixture-dir tests/fixtures/eia --comtrade-fixture-dir tests/fixtures/comtrade` — wenn das Kommando anders aufgebaut ist, über die im Code vorhandene Einspeisemöglichkeit; andernfalls ist die Fixture-Einspeisung als Frage **FQ-1** zu klären).
 
 Konvention: Jeder Test trägt die Task-ID im Namen (`test_T1_...`).
 
@@ -80,20 +81,40 @@ Konvention: Jeder Test trägt die Task-ID im Namen (`test_T1_...`).
 
 ## 6. T6 — EIA-Integration
 
-**Prinzip:** alle EIA-Interaktion über konservierte Fixtures in `tests/fixtures/eia/` und gepatchte HTTP-Schicht; **kein Test spricht die Live-API an.** Der Live-Check der Exports-Annahme (OQ-002) ist bewusst **kein** automatisierter Test, sondern der erste manuelle Build der Betreuer/in; sein Ergebnis ist ein Konstanten-Eintrag, den die Fixture-Tests dann verankern.
+**Prinzip:** alle EIA-Interaktion über konservierte Fixtures in `tests/fixtures/eia/` und gepatchte HTTP-Schicht; **kein Test spricht die Live-API an.** EIA liefert nur die Importe (activityId «3» auf productId «5 – Petroleum and other liquids», ADR-005/ADR-006): die Facet-Verifikation des Preflights prüft genau diese zwei Werte gegen die Facetliste; die EIA-Exports-Annahme aus OQ-002 ist mit ADR-006 gestrichen (Ölexport liegt bei T9/UN Comtrade). Der EIA-Live-Check der Import-Facet-Werte ist bewusst **kein** automatisierter Test, sondern Teil des ersten manuellen Builds der Betreuer/in; sein Ergebnis ist ein Konstanten-Eintrag, den die Fixture-Tests dann verankern.
 
 | Test | Stufe | Ablauf | Erwartung | Bezüge |
 |---|---|---|---|---|
-| TD-T6-01 Facet-Verifikation vor dem Abruf | L1 | Opener-Lauf: Facet-Route antwortet mit recorded Liste (productId-Liste enthält «5», activityId-Liste enthält Imports- und angenommenen Exports-Wert) | Erst Facet-Prüfung, dann Datenabruf; beide verwendeten Facet-Werte landen in `metadata.json` | ADR-005, FR-007 |
-| TD-T6-02 Unbekannter Facet-Wert → Abbruch | L1 | Recorded Facet-Liste **ohne** den erwarteten Exports-Wert | kontrollierter Abbruch (Exit ≠ 0): Meldung nennt Facet-Id, erwarteten Wert, die gefundenen Werte und den curl zur Nachprüfung | NFR-005, ADR-005, OQ-002 |
+| TD-T6-01 Facet-Verifikation vor dem Abruf | L1 | Opener-Lauf: Facet-Route antwortet mit recorded Liste (productId-Liste enthält «5», activityId-Liste enthält «3») | Erst Facet-Prüfung, dann Datenabruf; die verwendeten Facet-Werte landen in `metadata.json` | ADR-005, FR-007 |
+| TD-T6-02 Facet-Wert fehlt in der Facetliste → Abbruch | L1 | Recorded Facet-Liste **ohne** activityId «3» (Variante: **ohne** productId «5») | kontrollierter Abbruch (Exit ≠ 0): Meldung nennt Facet-Id, erwarteten Wert, die gefundenen Werte und den curl zur Nachprüfung; der Exports-Anteil ist Out-of-Scope für T6 — dessen Preflight-/Abbruchfälle liegen bei T9 (TD-T9-02/03) | NFR-005, ADR-005 |
 | TD-T6-03 Leere Antwort → Abbruch | L1 | Datenseite `rows: []` trotz gültigen Facets | kontrollierter Abbruch mit Hinweis auf die leere Abfrage | NFR-005 |
 | TD-T6-04 429 → Backoff, dann Abbruch | L1 | Opener liefert zweimal 429, danach 429 | Retry mit Backoff (Zahl der Versuche begrenzt), dann kontrollierter Abbruch; `time.sleep`-Dauer wird gemessen/gespyt, kein echter Warteeinstatz im Test | NFR-005, ADR-005 |
 | TD-T6-05 Fehlender Key → Abbruch | L1 | `EIA_API_KEY` nicht gesetzt | kontrollierter Abbruch **vor** dem ersten Request; Opener bricht Assertion bei jedem Request (Beweis: kein Request gefeuert) | C-006, NFR-005 |
 | TD-T6-06 Paging | L1 | Recorded Datenseiten: Seite 1 mit Pagination-Marker, Seite 2 ohne | beide Seiten werden geladen und zusammengeführt; serienlänge entspricht der Fixture | FR-007, ADR-005 |
 | TD-T6-07 iso_code-Zuordnung und Kosovo | L1 | EIA-Testseite mit Codes `DEU`, `FRA`, unbekanntem `ZZZ`; `oilstats/config.py` mit Kosovo-Eintrag | `import.json` enthält Germany/France (Werte in TBPD, Quelleinheit); Kosovo aus config; `ZZZ` entfällt und wird im Build-Protokoll mit Zähler genannt | FR-007, Glossar Land |
 | TD-T6-08 metadata führt Facet-Werte und Abrufdatum | L1 | Normaler Fixtur-Lauf | `metadata.json` enthält verwendete `productId`/`activityId`-Werte und EIA-Abrufdatum | FR-010, ADR-005 |
-| TD-T6-09 Vier Metriken im UI | L2 | publish aus OWID+EIA-Fixtures; alle vier Tabs durch | Import/Export laden lazy (Muster wie TD-T2-02), Diagramm zeigt TBPD-basierte Serien, Achse mit Einheit | FR-007, FR-001 |
+| TD-T6-09 Drei Metriken im UI; vier erst nach T9 | L2 | publish aus OWID+EIA-Fixtures; alle drei Tabs durch | Drei Metriken (Ölproduktion, Ölverbrauch, Ölimport) im UI; Import lädt lazy (Muster wie TD-T2-02), Diagramm zeigt TBPD-Serie, Achse mit Einheit; **der vollständige vier-Metriken-UI-Zustand wird erst mit T9 erreicht und dort von TD-T9-11 abgedeckt** (`export.json`, vierte Metrik Ölexport) | FR-007, FR-001 |
 | TD-T6-10 Einheiten für TBPD | L2 | nach T4-Muster | Barrel/Jahr = TBPD × 365.000; Tonnen = ÷ 7,33; Anzeige konsistent in Achse, Tooltip, Tabelle | FR-008, ADR-005 |
+
+## 6a. T9 — Comtrade-Integration: Ölexport
+
+**Prinzip:** alle Comtrade-Interaktion über konservierte Fixtures in `tests/fixtures/comtrade/` und gepatchte HTTP-Schicht (ADR-002-Muster, `--comtrade-fixture-dir`); **kein Test spricht die Live-API an.** Die unverifizierten Live-Annahmen (ADR-006: Subscription-Route mit Key, `reporterCode=all`-Chunk unter der 500er-Grenze, `reporterISO`-Belegung, Kosovo-Reportercode) sind dem ersten manuellen Build vorbehalten; automatisiert wird nur der kontrollierte Abbruch mit handlungsfähiger Meldung.
+
+| Test | Stufe | Ablauf | Erwartung | Bezüge |
+|---|---|---|---|---|
+| TD-T9-01 Preflight-Verifikation vor dem Abruf | L1 | Opener-Lauf: Recorded Antwort für das jüngste Jahr in der Form `{"elapsedTime","count","data":[…],"error"}` mit den erwarteten Feldern (`refYear`, `reporterISO`, `netWgt`, `isAggregate`) und einer `partnerCode=0`-Welt-Aggregatzeile je Reporter | Erst Preflight (Route `/data/v1/get/C/A/HS` und HS-Code 2709 geprüft), dann Jahresabrufe (`reporterCode=all&period={jahr}&partnerCode=0&flowCode=X`); verwendete Route/Annahmen landen in `metadata.json` | ADR-006, NFR-005, C-003 |
+| TD-T9-02 Preflight ohne erwartete Felder → Abbruch | L1 | Variante a: Antwort ohne `netWgt`; Variante b: `data: []`; Variante c: ungültiges JSON | je kontrollierter Abbruch (Exit ≠ 0): Meldung nennt die Route-Annahme, den HS-Code 2709 und den **keylosen curl** der Preview-Route zur Nachprüfung | NFR-005, ADR-006 |
+| TD-T9-03 Leere Jahresabfrage → Abbruch | L1 | Datenseite `data: []` trotz bestandenem Preflight | kontrollierter Abbruch mit Hinweis auf die leere Abfrage und dem keylosen curl | NFR-005, ADR-006 |
+| TD-T9-04 429 → Backoff, dann Abbruch | L1 | Opener liefert wiederholt 429 («Rate limit is exceeded» — live am 2026-12-20 an der Preview-Route gesehen) | Retry mit Backoff (1 Abruf/s-Konvention; `time.sleep` wird gespyt, kein echter Warteeinstatz im Test), begrenzte Versuchsanzahl, dann kontrollierter Abbruch | NFR-005, ADR-006 |
+| TD-T9-05 Fehlender COMTRADE_SUBSCRIPTION_KEY im Live-Modus → Abbruch | L1 | `COMTRADE_SUBSCRIPTION_KEY` nicht gesetzt | kontrollierter Abbruch **vor** dem ersten Request; Opener bricht Assertion bei jedem Request (Beweis: kein Request gefeuert) | C-006, ADR-006 |
+| TD-T9-06 kg → t an der live verifizierten Zeile | L1 | Fixture-Zeile Deutschland 2020: `reporterISO:"DEU"`, `netWgt:30554440.868` (live verifiziert am 2026-12-20), `isAggregate:true`, `period/refYear:2020` | `export.json` enthält `{"n":"Germany","s":…,"v":[…30554.441…]}` — 30.554.440,868 kg ÷ 1.000 = 30.554,440868 t, gerundet auf 3 Dezimalstellen: **30.554,441 t** | FR-007, FR-009, ADR-006 |
+| TD-T9-07 ISO-Matching und Kosovo-Konstante | L1 | Fixture mit `reporterISO` `DEU`, `FRA`, `XKX` (Kosovo: Konstante in `oilstats/config.py` mit Comtrade-Reportercode und erwartetem reporterISO «XKX»), unbekanntem `ZZZ` und einer Zeile ohne `netWgt` | `export.json` enthält Germany/France/Kosovo (Werte in t); die `ZZZ`-Zeile und die netWgt-lose Zeile entfallen **je mit Zähler** im Build-Protokoll | FR-007, ADR-006, Glossar Land |
+| TD-T9-08 Paginierung, falls angedeutet | L1 | Fixture: `data-export.json` mit `count` > gelieferten Zeilen plus `data-export-offset{n}.json` | Folgeseite wird nachgeladen und zusammengeführt; ohne Paginierungsmarker bleibt es beim je-Jahr-Abruf (unter der 500er-Grenze laut ADR-006-Annahme) | FR-007, ADR-006 |
+| TD-T9-09 Determinismus | L1 | Zwei Läufe am selben Tag gegen OWID+EIA+Comtrade-Fixtures | byte-identische `export.json` und `metadata.json` (Datei-Hash-Vergleich) | NFR-005 |
+| TD-T9-10 metadata führt Comtrade-Datenstand und Annahmen | L1 | Normaler Fixtur-Lauf | `metadata.json` führt Datenstand und Annahmen **je Quelle**: OWID (Release-URL, Abrufdatum), EIA (Abrufdatum, Facet-Werte), UN Comtrade (Abrufdatum, Route, HS-2709, partnerCode=0) | FR-010, ADR-006 |
+| TD-T9-11 Vierte Metrik, Slice lazy geladen | L2 | publish aus allen drei Quellen-Fixtures; Tab «Ölexport» klicken, zurück zu «Ölproduktion», wieder vor | vier Metriken im UI; `export.json` lädt **exakt einmal** (Cache-Muster wie TD-T2-02); Diagramm und Achse zeigen die t-Werte der Fixture | FR-007, FR-001, ADR-003 |
+| TD-T9-12 Anzeige t → Barrel | L2 | nach T4-Muster an der DE-2020-Fixturezeile (30.554,441 t) | Barrel/Jahr ≈ 4.168,41 (30.554,441 ÷ 7,33, gerundet); Tonnen-Anzeige direkt; Einheit konsistent in Achse, Tooltip, Tabelle | FR-008, ADR-006 |
+| TD-T9-13 Quellenausweis und Umfangs-Hinweis | L2 | Fuß der Seite | UN Comtrade-Attribution (Quelle/Lizenz verlinkt, C-002-Modell) **plus Hinweis auf den Umfangsunterschied**: Export nur Rohöl (HS 2709) vs. EIA-Importe Rohöl + Ölprodukte | FR-010, C-002, ADR-006 (Trade-off) |
 
 ## 7. T7 — Zugänglichkeit und Reaktionsfähigkeit
 
@@ -120,27 +141,27 @@ Konvention: Jeder Test trägt die Task-ID im Namen (`test_T1_...`).
 
 | Anforderung | Deckende Tests |
 |---|---|
-| FR-001 | TD-T2-02/04, TD-T6-09 |
+| FR-001 | TD-T2-02/04, TD-T6-09, TD-T9-11 |
 | FR-002 | TD-T1-06, TD-T3-01…07 |
 | FR-003 | TD-T4-01/02/06 |
 | FR-004 | TD-T1-03/07, TD-T2-03, TD-T5-06 |
 | FR-005 | TD-T5-01…03/05 |
 | FR-006 | TD-T5-01/04 |
-| FR-007 | TD-T6-01/06/07/09 |
-| FR-008 | TD-T4-03…05, TD-T5-05, TD-T6-10 |
-| FR-009 | TD-T1-01…05, TD-T6-01/02/03/04/05/06/07/08 |
-| FR-010 | TD-T1-05/09, TD-T6-08, TD-T8-04 |
+| FR-007 | Import-Anteil TD-T6-01/06/07/09; Export-Anteil TD-T9-06/07/11 |
+| FR-008 | TD-T4-03…05, TD-T5-05, TD-T6-10, TD-T9-12 |
+| FR-009 | TD-T1-01…05, TD-T6-01/02/03/04/05/06/07/08, TD-T9-01…09 |
+| FR-010 | TD-T1-05/09, TD-T6-08, TD-T8-04, TD-T9-10/13 |
 | NFR-001 | TD-T2-01, TD-T8-03 |
 | NFR-002 | TD-T3-06, TD-T5-02/06, TD-T7-01…04 |
 | NFR-003 | TD-T1-08, TD-T8-04/05 |
 | NFR-004 | TD-T3-07, TD-T7-05 |
-| NFR-005 | TD-T1-01/02, TD-T6-02…05 |
+| NFR-005 | TD-T1-01/02, TD-T6-02…05, TD-T9-02…05/09 |
 | C-001 | TD-T8-01/02 |
-| C-002 | TD-T1-05/09 |
-| C-003 | TD-T6-01/05 (nur EIA/OWID im Build; keine dritte Quelle im Request-Log, TD-T1-08) |
+| C-002 | TD-T1-05/09, TD-T9-13 |
+| C-003 | Drei Quellen: EIA-Importe TD-T6-01/05, Comtrade-Exporte TD-T9-01/10; keine vierte Quelle im Request-Log, TD-T1-08 |
 | C-004 | TD-T1-07/08, TD-T4-03/07 |
 | C-005 | TD-T7-06 |
-| C-006 | TD-T6-05; zusätzlich Statischer Scan (L1): Schlüssel/Muster aus `EIA_API_KEY` erscheint in keinem committeten File; der Test selbst liest den Key nur aus der Umgebungsvariablen |
+| C-006 | TD-T6-05 (EIA_API_KEY), TD-T9-05 (COMTRADE_SUBSCRIPTION_KEY); zusätzlich Statischer Scan (L1) analog TD-T6-05: Key-Muster aus `EIA_API_KEY` und `COMTRADE_SUBSCRIPTION_KEY` erscheinen in keinem committeten File; die Tests lesen die Keys nur aus der Umgebungsvariablen |
 
 ## 10. Grenzen des Tests (nicht beobachtbar oder nicht vollständig honorierbar)
 
@@ -148,7 +169,8 @@ Konvention: Jeder Test trägt die Task-ID im Namen (`test_T1_...`).
 - **C-005 Safari und Edge:** auf Linux-Umgebung nicht als echte Safari/Edge-Instanzen automatisierbar — WebKit/Chromium über Playwright nähern an (TD-T7-06); die „letzten zwei Hauptversionen“ auf echten Systemen bleiben manuelle Prüfliste.
 - **C-006 «niemals committet»:** als Verhaltens-Td nur im Umfang TD-T6-05 plus Scan prüfbar; der Rest ist Prozessregel (Review), kein Testfall.
 - **NFR-005 «zwei Läufe byte-identisch»:** literal formuliert, aber ADR-003 legt fest, dass nur Läufe am selben Tag byte-identisch sein müssen (Abrufdatum in metadata). Der Test folgt ADR-003 (TD-T1-02).
-- **OQ-002 Exports-Annahme:** der Live-Verifikationslauf (ADR-005) ist dem ersten manuellen Build vorbehalten; Automatisierung endet am kontrollierten Abbruch (TD-T6-02).
+- **OQ-002 Exports-Annahme:** mit ADR-006 erledigt — die EIA-Exports-Annahme ist gestrichen, TD-T6-02 prüft nur noch den EIA-Preflight der Import-Facet-Werte (activityId «3», productId «5»); die Comtrade-Preflight-/Annahme-Abbrüche des Exports liegen bei T9 (TD-T9-02/03), ihre Live-Verifikation beim ersten manuellen Build.
+- **UN Comtrade (ADR-006):** die unverifizierten Live-Annahmen (Subscription-Route mit Key und Quoten, `reporterCode=all`-Chunk unter der 500er-Grenze, `reporterISO`-Belegung je Zeile, Kosovo-Reportercode) sind dem ersten manuellen Build mit registriertem Key vorbehalten (ADR-006-Konsequenz); Automatisierung endet am kontrollierten Abbruch (TD-T9-02…05). Die Fixture-Tests decken nur die am 2026-12-20 dokumentierte Antwortform (Public-Preview-Schema) ab; kein Test spricht die Live-API an. Das Gäst-Rate-Limit der Preview-Route (429, live gesehen) trägt keinen Build — der Free-Tier mit 1 Abruf/s bleibt manuellem Rahmen (FR-009, kein CI).
 
 ## 11. Gelöste Fragen (FQ)
 
