@@ -1,4 +1,6 @@
-// Zustand und DOM-Verdrahtung: Metrik, Länder 1–10, Zeitraum, Einheit, Jahr, Tabelle, Top-10.
+// Zustand und DOM-Verdrahtung: vier Metriken, Länder 1–10, rollendes
+// Zeitraum-Fenster, Einheit, Referenzjahr, Vergleichstabelle und
+// ausgeblendete Datentabellen je Diagramm (OQ-007, FR-003 bis FR-005).
 
 import {
   METRIC_LABELS,
@@ -13,44 +15,43 @@ import {
 } from "./data.js";
 import { createChart, updateChart } from "./chart.js";
 
+const METRICS = ["production", "consumption", "import", "export"];
+const DEFAULT_PERIOD_YEARS = 100;
+
 const state = {
-  metric: "production",
   unit: "tonnes",
   countries: [],
   countryMap: new Map(),
   slices: new Map(),
   selected: [],
-  startYear: null,
-  endYear: null,
+  periodYears: DEFAULT_PERIOD_YEARS,
   tableYear: null,
+  sortMetric: "production",
   sortDir: "desc",
   pickerQuery: "",
   metadata: null,
-  chart: null,
+  charts: new Map(),
 };
 
 const elements = {
-  tabs: Array.from(document.querySelectorAll(".metric-tab")),
   appStatus: document.getElementById("app-status"),
   search: document.getElementById("country-search"),
   pickerMessage: document.getElementById("picker-message"),
   selectedList: document.getElementById("selected-countries"),
   results: document.getElementById("country-results"),
-  startYear: document.getElementById("start-year"),
-  endYear: document.getElementById("end-year"),
-  periodError: document.getElementById("period-error"),
+  periodSelect: document.getElementById("period-select"),
   unitRadios: Array.from(document.querySelectorAll('input[name="unit"]')),
-  canvas: document.getElementById("chart"),
+  canvases: new Map(METRICS.map((metric) => [metric, document.getElementById(`chart-${metric}`)])),
+  chartEmpties: new Map(
+    METRICS.map((metric) => [metric, document.getElementById(`chart-empty-${metric}`)]),
+  ),
+  chartTables: new Map(
+    METRICS.map((metric) => [metric, document.getElementById(`chart-table-${metric}`)]),
+  ),
   yearSelect: document.getElementById("year-select"),
   tableCaption: document.getElementById("table-caption"),
   tbody: document.getElementById("comparison-body"),
-  valueHeader: document.getElementById("value-header"),
-  sortButton: document.getElementById("sort-value"),
-  sortLabel: document.getElementById("sort-label"),
-  sortIndicator: document.getElementById("sort-indicator"),
-  chartEmpty: document.getElementById("chart-empty"),
-  top10Caption: document.getElementById("top10-caption"),
-  top10List: document.getElementById("top10-list"),
+  sortButtons: Array.from(document.querySelectorAll(".sort-button")),
   footerLinkOwid: document.getElementById("link-owid"),
   footerLinkLicense: document.getElementById("link-license"),
   footerLinkComtrade: document.getElementById("link-comtrade"),
@@ -61,21 +62,12 @@ const elements = {
   unitFactors: document.getElementById("unit-factors"),
 };
 
-function metricEntries() {
-  return state.slices.get(state.metric) || [];
+function sliceEntries(metric) {
+  return state.slices.get(metric) || [];
 }
 
-function metricRange(entries) {
-  if (!entries || entries.length === 0) {
-    return { min: 0, max: 0 };
-  }
-  let min = Infinity;
-  let max = -Infinity;
-  for (const entry of entries) {
-    min = Math.min(min, entry.s);
-    max = Math.max(max, entry.s + entry.v.length - 1);
-  }
-  return { min, max };
+function allEntries() {
+  return METRICS.flatMap((metric) => sliceEntries(metric));
 }
 
 function latestYearWithData(entries) {
@@ -93,46 +85,41 @@ function latestYearWithData(entries) {
   return latest;
 }
 
+function datasetLatestYear() {
+  return latestYearWithData(allEntries());
+}
+
+function datasetRange() {
+  const entries = allEntries();
+  let min = null;
+  let max = null;
+  for (const entry of entries) {
+    if (!entry.v || entry.v.length === 0) continue;
+    const entryEnd = entry.s + entry.v.length - 1;
+    min = min === null ? entry.s : Math.min(min, entry.s);
+    max = max === null ? entryEnd : Math.max(max, entryEnd);
+  }
+  return { min, max };
+}
+
+function windowYears() {
+  const end = datasetLatestYear();
+  if (end === null) return null;
+  return { start: end - state.periodYears + 1, end };
+}
+
 function compareNames(a, b) {
   if (a < b) return -1;
   if (a > b) return 1;
   return 0;
 }
 
-function sortedRowsForYear(year, { countriesOnly = false, metric = state.metric } = {}) {
-  const entries = state.slices.get(metric) || [];
-  const byName = new Map(entries.map((entry) => [entry.n, entry]));
-  const rows = [];
-  for (const country of state.countries) {
-    if (countriesOnly && country.r) {
-      continue;
-    }
-    const raw = valueAt(byName.get(country.n), year);
-    if (raw === null || raw === undefined) {
-      continue;
-    }
-    const converted = convertValue(raw, metric, state.unit);
-    rows.push({
-      name: country.n,
-      isRegion: Boolean(country.r),
-      raw,
-      converted,
-    });
-  }
-  rows.sort((a, b) => {
-    const diff = state.sortDir === "desc" ? b.converted - a.converted : a.converted - b.converted;
-    return diff !== 0 ? diff : compareNames(a.name, b.name);
-  });
-  return rows;
-}
-
-function defaultSelectedFor(entries) {
-  const latest = latestYearWithData(entries);
+function defaultSelectedFor(entries, latestYear) {
   const byName = new Map(entries.map((entry) => [entry.n, entry]));
   const rows = [];
   for (const country of state.countries) {
     if (country.r) continue;
-    const raw = valueAt(byName.get(country.n), latest);
+    const raw = valueAt(byName.get(country.n), latestYear);
     if (raw === null || raw === undefined) continue;
     rows.push({ name: country.n, value: raw });
   }
@@ -181,13 +168,6 @@ function renderFactors() {
   const t2b = factorFormatter.format(factors.tonnes_to_barrels);
   elements.unitFactors.textContent =
     `Umrechnung: 1 TWh × ${twh} = Tonnen; Tonnen ÷ ${t2b} = Barrel.`;
-}
-
-function renderTabs() {
-  for (const tab of elements.tabs) {
-    const active = tab.dataset.metric === state.metric;
-    tab.setAttribute("aria-pressed", active ? "true" : "false");
-  }
 }
 
 function setPickerMessage(text) {
@@ -279,54 +259,8 @@ function toggleCountry(name) {
   }
   renderSelected();
   syncResultButtons();
-  renderChart();
-}
-
-function showPeriodError(message) {
-  if (!message) {
-    elements.periodError.textContent = "";
-    elements.periodError.hidden = true;
-    elements.startYear.removeAttribute("aria-invalid");
-    elements.endYear.removeAttribute("aria-invalid");
-    return;
-  }
-  elements.periodError.textContent = message;
-  elements.periodError.hidden = false;
-  elements.startYear.setAttribute("aria-invalid", "true");
-  elements.endYear.setAttribute("aria-invalid", "true");
-}
-
-function renderPeriodInputs() {
-  const range = metricRange(metricEntries());
-  elements.startYear.min = String(range.min);
-  elements.startYear.max = String(range.max);
-  elements.endYear.min = String(range.min);
-  elements.endYear.max = String(range.max);
-  elements.startYear.value = state.startYear === null ? "" : String(state.startYear);
-  elements.endYear.value = state.endYear === null ? "" : String(state.endYear);
-  showPeriodError("");
-}
-
-function handlePeriodInput() {
-  const start = Number(elements.startYear.value);
-  const end = Number(elements.endYear.value);
-  const range = metricRange(metricEntries());
-  let error = "";
-  if (!Number.isInteger(start) || !Number.isInteger(end)) {
-    error = "Bitte gültige Jahreszahlen eingeben.";
-  } else if (start > end) {
-    error = "Das Startjahr darf nicht nach dem Endjahr liegen.";
-  } else if (start < range.min || end > range.max) {
-    error = `Der Zeitraum muss zwischen ${range.min} und ${range.max} liegen.`;
-  }
-  if (error) {
-    showPeriodError(error);
-    return;
-  }
-  showPeriodError("");
-  state.startYear = start;
-  state.endYear = end;
-  renderChart();
+  renderCharts();
+  renderTable();
 }
 
 function renderUnitControls() {
@@ -335,34 +269,147 @@ function renderUnitControls() {
   }
 }
 
-function renderChart() {
-  if (!state.startYear || !state.endYear) return;
-  updateChart(state.chart, {
-    slice: metricEntries(),
-    selected: state.selected,
-    countryMap: state.countryMap,
-    metric: state.metric,
-    unit: state.unit,
-    startYear: state.startYear,
-    endYear: state.endYear,
-  });
-  const selectedLabels = state.selected.map((name) => {
+function selectedLabels() {
+  return state.selected.map((name) => {
     const info = state.countryMap.get(name) || { n: name, r: false };
     return info.r ? `${info.n} (Region)` : info.n;
   });
-  const hasData = state.chart.data.datasets.some((dataset) =>
-    dataset.data.some((value) => value !== null && value !== undefined),
-  );
-  elements.chartEmpty.hidden = hasData;
-  elements.canvas.setAttribute(
-    "aria-label",
-    `Liniendiagramm: ${METRIC_LABELS[state.metric]} in ${unitLabel(state.unit)} von ${state.startYear} bis ${state.endYear} für ${selectedLabels.join(", ")}${hasData ? "" : " (keine Daten vorhanden)"}.`,
-  );
+}
+
+function setValueCell(cell, converted) {
+  cell.textContent = "";
+  if (converted === null || converted === undefined) {
+    const dash = document.createElement("span");
+    dash.setAttribute("aria-hidden", "true");
+    dash.textContent = "–";
+    cell.appendChild(dash);
+    cell.appendChild(document.createTextNode(" "));
+    const hidden = document.createElement("span");
+    hidden.className = "visually-hidden";
+    hidden.textContent = "keine Daten";
+    cell.appendChild(hidden);
+    return;
+  }
+  cell.textContent = formatNumber(converted);
+}
+
+function renderCharts() {
+  const windowRange = windowYears();
+  if (!windowRange) return;
+  const { start, end } = windowRange;
+  const labels = selectedLabels();
+  const unit = unitLabel(state.unit);
+  for (const metric of METRICS) {
+    const chart = state.charts.get(metric);
+    if (!chart) continue;
+    updateChart(chart, {
+      slice: sliceEntries(metric),
+      selected: state.selected,
+      countryMap: state.countryMap,
+      metric,
+      unit: state.unit,
+      startYear: start,
+      endYear: end,
+    });
+    // chart.js kennt keinen Titel-Parameter; der Achsentitel-Override braucht
+    // daher ein zweites update("none") (bei der nächsten chart.js-Berührung vorsehen).
+    chart.options.scales.y.title.text = `${METRIC_LABELS[metric]} (${unit})`;
+    chart.update("none");
+    const hasData = chart.data.datasets.some((dataset) =>
+      dataset.data.some((value) => value !== null && value !== undefined),
+    );
+    const empty = elements.chartEmpties.get(metric);
+    if (empty) empty.hidden = hasData;
+    const canvas = elements.canvases.get(metric);
+    if (canvas) {
+      canvas.setAttribute(
+        "aria-label",
+        `Liniendiagramm: ${METRIC_LABELS[metric]} in ${unit} von ${start} bis ${end} für ${labels.join(", ")}${hasData ? "" : " (keine Daten vorhanden)"}.`,
+      );
+    }
+  }
+  renderChartTables(windowRange, labels);
+}
+
+function renderChartTables(windowRange, labels) {
+  const { start, end } = windowRange;
+  const unit = unitLabel(state.unit);
+  for (const metric of METRICS) {
+    const table = elements.chartTables.get(metric);
+    if (!table) continue;
+    table.textContent = "";
+    const caption = document.createElement("caption");
+    caption.textContent =
+      `Datentabelle: ${METRIC_LABELS[metric]} in ${unit} von ${start} bis ${end}`;
+    table.appendChild(caption);
+
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    const yearHead = document.createElement("th");
+    yearHead.scope = "col";
+    yearHead.textContent = "Jahr";
+    headRow.appendChild(yearHead);
+    for (const label of labels) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    const byName = new Map(sliceEntries(metric).map((entry) => [entry.n, entry]));
+    for (let year = start; year <= end; year += 1) {
+      const tr = document.createElement("tr");
+      const yearCell = document.createElement("th");
+      yearCell.scope = "row";
+      yearCell.textContent = String(year);
+      tr.appendChild(yearCell);
+      for (const name of state.selected) {
+        const td = document.createElement("td");
+        const raw = valueAt(byName.get(name), year);
+        const converted =
+          raw === null || raw === undefined ? null : convertValue(raw, metric, state.unit);
+        setValueCell(td, converted);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+  }
+}
+
+function updateSortHeaders(unit) {
+  for (const button of elements.sortButtons) {
+    const metric = button.dataset.metric;
+    const active = metric === state.sortMetric;
+    const header = button.closest("th");
+    if (header) {
+      header.setAttribute(
+        "aria-sort",
+        active ? (state.sortDir === "desc" ? "descending" : "ascending") : "none",
+      );
+    }
+    const label = button.querySelector(".sort-label");
+    if (label) label.textContent = `${METRIC_LABELS[metric]} (${unit})`;
+    const indicator = button.querySelector(".sort-indicator");
+    if (indicator) {
+      indicator.textContent = active ? (state.sortDir === "desc" ? "▼" : "▲") : "";
+    }
+    button.setAttribute(
+      "aria-label",
+      active
+        ? `Nach ${METRIC_LABELS[metric]} sortieren, aktuell ${state.sortDir === "desc" ? "absteigend" : "aufsteigend"}`
+        : `Nach ${METRIC_LABELS[metric]} sortieren`,
+    );
+  }
 }
 
 function renderYearSelect() {
-  const range = metricRange(metricEntries());
+  const range = datasetRange();
   elements.yearSelect.textContent = "";
+  if (range.min === null || range.max === null) return;
   for (let year = range.min; year <= range.max; year += 1) {
     const option = document.createElement("option");
     option.value = String(year);
@@ -377,170 +424,136 @@ function renderYearSelect() {
 function renderTable() {
   const year = state.tableYear;
   if (year === null) return;
-  const label = unitLabel(state.unit);
-  elements.tableCaption.textContent = `Vergleichstabelle ${METRIC_LABELS[state.metric]} ${year} in ${label}`;
-  elements.sortLabel.textContent = `Wert (${label})`;
-  elements.valueHeader.setAttribute(
-    "aria-sort",
-    state.sortDir === "desc" ? "descending" : "ascending",
-  );
-  elements.sortIndicator.textContent = state.sortDir === "desc" ? "▼" : "▲";
-  elements.sortButton.setAttribute(
-    "aria-label",
-    `Nach Wert sortieren, aktuell ${state.sortDir === "desc" ? "absteigend" : "aufsteigend"}`,
-  );
+  const unit = unitLabel(state.unit);
+  elements.tableCaption.textContent = `Vergleichstabelle ${year} in ${unit}`;
+  updateSortHeaders(unit);
 
-  const rows = sortedRowsForYear(year);
-  elements.tbody.textContent = "";
-  if (rows.length === 0) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 3;
-    td.textContent = "Keine Daten für dieses Jahr.";
-    tr.appendChild(td);
-    elements.tbody.appendChild(tr);
-    return;
+  const byMetric = new Map();
+  for (const metric of METRICS) {
+    byMetric.set(metric, new Map(sliceEntries(metric).map((entry) => [entry.n, entry])));
   }
-  rows.forEach((row, index) => {
+
+  const rows = state.selected.map((name) => {
+    const info = state.countryMap.get(name) || { n: name, r: false };
+    const values = {};
+    for (const metric of METRICS) {
+      const raw = valueAt(byMetric.get(metric).get(name), year);
+      values[metric] =
+        raw === null || raw === undefined ? null : convertValue(raw, metric, state.unit);
+    }
+    return { name, info, values };
+  });
+
+  rows.sort((a, b) => {
+    const aValue = a.values[state.sortMetric];
+    const bValue = b.values[state.sortMetric];
+    const aMissing = aValue === null || aValue === undefined;
+    const bMissing = bValue === null || bValue === undefined;
+    if (aMissing && bMissing) return compareNames(a.name, b.name);
+    if (aMissing) return 1;
+    if (bMissing) return -1;
+    if (aValue !== bValue) {
+      return state.sortDir === "desc" ? bValue - aValue : aValue - bValue;
+    }
+    return compareNames(a.name, b.name);
+  });
+
+  elements.tbody.textContent = "";
+  for (const row of rows) {
     const tr = document.createElement("tr");
-    const rankCell = document.createElement("td");
-    rankCell.textContent = String(index + 1);
     const nameCell = document.createElement("td");
     const nameSpan = document.createElement("span");
-    nameSpan.textContent = row.name;
+    nameSpan.textContent = row.info.n;
     nameCell.appendChild(nameSpan);
-    if (row.isRegion) {
+    if (row.info.r) {
       nameCell.appendChild(document.createTextNode(" "));
       const badge = document.createElement("span");
       badge.className = "region-badge";
       badge.textContent = "Region";
       nameCell.appendChild(badge);
     }
-    const valueCell = document.createElement("td");
-    valueCell.textContent = formatNumber(row.converted);
-    tr.append(rankCell, nameCell, valueCell);
+    tr.appendChild(nameCell);
+    for (const metric of METRICS) {
+      const td = document.createElement("td");
+      setValueCell(td, row.values[metric]);
+      tr.appendChild(td);
+    }
     elements.tbody.appendChild(tr);
-  });
-}
-
-function renderTop10() {
-  const year = state.tableYear;
-  if (year === null) return;
-  const label = unitLabel(state.unit);
-  elements.top10Caption.textContent =
-    `Top-10-Länder: ${METRIC_LABELS[state.metric]} ${year} in ${label} (Regionen nehmen nicht teil).`;
-  const rows = sortedRowsForYear(year, { countriesOnly: true }).slice(0, 10);
-  elements.top10List.textContent = "";
-  for (const row of rows) {
-    const item = document.createElement("li");
-    const nameSpan = document.createElement("span");
-    nameSpan.className = "top10-name";
-    nameSpan.textContent = row.name;
-    item.appendChild(nameSpan);
-    item.appendChild(document.createTextNode(": "));
-    const valueSpan = document.createElement("span");
-    valueSpan.className = "top10-value";
-    valueSpan.textContent = `${formatNumber(row.converted)} ${label}`;
-    item.appendChild(valueSpan);
-    elements.top10List.appendChild(item);
-  }
-}
-
-async function selectMetric(metric) {
-  if (metric === state.metric) return;
-  try {
-    elements.appStatus.textContent = "Daten werden geladen …";
-    const slice = state.slices.get(metric) || (await loadSlice(metric));
-    state.slices.set(metric, slice);
-    state.metric = metric;
-    const range = metricRange(slice);
-    state.startYear = range.min;
-    state.endYear = range.max;
-    state.tableYear = latestYearWithData(slice);
-    elements.appStatus.textContent = "";
-    renderTabs();
-    renderPeriodInputs();
-    renderYearSelect();
-    renderChart();
-    renderTable();
-    renderTop10();
-  } catch (error) {
-    elements.appStatus.textContent = `Fehler: ${error.message}`;
   }
 }
 
 function renderAll() {
   renderFooter();
   renderFactors();
-  renderTabs();
   renderSelected();
   renderResults();
-  renderPeriodInputs();
   renderUnitControls();
   renderYearSelect();
-  renderChart();
+  renderCharts();
   renderTable();
-  renderTop10();
 }
 
 function wireEvents() {
-  for (const tab of elements.tabs) {
-    tab.addEventListener("click", () => {
-      selectMetric(tab.dataset.metric);
+  for (const button of elements.sortButtons) {
+    button.addEventListener("click", () => {
+      const metric = button.dataset.metric;
+      if (state.sortMetric === metric) {
+        state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+      } else {
+        state.sortMetric = metric;
+        state.sortDir = "desc";
+      }
+      renderTable();
     });
   }
   elements.search.addEventListener("input", (event) => {
     state.pickerQuery = event.target.value;
     renderResults();
   });
-  elements.startYear.addEventListener("input", handlePeriodInput);
-  elements.endYear.addEventListener("input", handlePeriodInput);
-  elements.endYear.addEventListener("change", handlePeriodInput);
-  elements.startYear.addEventListener("change", handlePeriodInput);
+  elements.periodSelect.addEventListener("change", (event) => {
+    state.periodYears = Number(event.target.value) || DEFAULT_PERIOD_YEARS;
+    renderCharts();
+  });
   for (const radio of elements.unitRadios) {
     radio.addEventListener("change", (event) => {
       if (!event.target.checked) return;
       state.unit = event.target.value;
       renderUnitControls();
-      renderChart();
+      renderCharts();
       renderTable();
-      renderTop10();
     });
   }
   elements.yearSelect.addEventListener("change", (event) => {
     state.tableYear = Number(event.target.value);
-    renderTable();
-    renderTop10();
-  });
-  elements.sortButton.addEventListener("click", () => {
-    state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
     renderTable();
   });
 }
 
 async function init() {
   try {
-    const [countries, metadata, productionSlice] = await Promise.all([
+    const [countries, metadata, ...slices] = await Promise.all([
       loadCountries(),
       loadMetadata(),
-      loadSlice("production"),
+      ...METRICS.map((metric) => loadSlice(metric)),
     ]);
     configureData(metadata);
     state.countries = countries;
     state.countryMap = new Map(countries.map((country) => [country.n, country]));
     state.metadata = metadata;
-    state.slices.set("production", productionSlice);
-    state.metric = "production";
+    METRICS.forEach((metric, index) => {
+      state.slices.set(metric, slices[index]);
+    });
     state.unit = "tonnes";
-    const range = metricRange(productionSlice);
-    state.startYear = range.min;
-    state.endYear = range.max;
-    state.tableYear = latestYearWithData(productionSlice);
-    state.selected = defaultSelectedFor(productionSlice);
+    state.periodYears = Number(elements.periodSelect.value) || DEFAULT_PERIOD_YEARS;
+    const latest = datasetLatestYear();
+    state.tableYear = latest;
+    state.selected = defaultSelectedFor(sliceEntries("production"), latest);
     if (state.selected.length === 0 && countries.length > 0) {
       state.selected = [countries[0].n];
     }
-    state.chart = createChart(elements.canvas);
+    for (const metric of METRICS) {
+      state.charts.set(metric, createChart(elements.canvases.get(metric)));
+    }
     wireEvents();
     renderAll();
     document.documentElement.dataset.ready = "true";
