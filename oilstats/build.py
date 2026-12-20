@@ -41,6 +41,12 @@ def _copy_site_to_staging(staging: Path) -> None:
     (staging / ".nojekyll").write_text("", encoding="utf-8")
 
 
+def assemble_site(out_dir: Path | None = None) -> None:
+    """Assembliert nur die Seite nach out_dir; vorhandene Daten bleiben unangetastet."""
+    out = Path(out_dir) if out_dir is not None else PUBLISH_DIR
+    _copy_site_to_staging(out)
+
+
 def _owid_years(owid: OwidData) -> list[int]:
     years: set[int] = set()
     for metric in ("production", "consumption"):

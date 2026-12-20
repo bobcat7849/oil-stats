@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from oilstats.build import build_project
+from oilstats.build import assemble_site, build_project
 from oilstats.config import PUBLISH_DIR
 from oilstats.errors import BuildError
 from oilstats.publish import publish_to_gh_pages
@@ -43,16 +43,38 @@ def run(argv: list[str] | None = None) -> int:
         action="store_true",
         help="publish/ nach gh-pages synchronisieren, committen und pushen.",
     )
+    parser.add_argument(
+        "--publish-only",
+        action="store_true",
+        help=(
+            "Nur Seite assemblieren (vorhandene Daten bleiben unverändert), "
+            "ohne Quellenbezug; mit --publish veröffentlichen."
+        ),
+    )
     args = parser.parse_args(argv)
+
+    conflicts = []
+    if args.owid_csv is not None:
+        conflicts.append("--owid-csv")
+    if args.comtrade_fixture_dir is not None:
+        conflicts.append("--comtrade-fixture-dir")
+    if args.publish_only and conflicts:
+        parser.error(
+            f"--publish-only ist nicht mit {' und '.join(conflicts)} kombinierbar."
+        )
 
     out_dir = Path(args.out_dir)
     try:
-        build_project(
-            owid_csv=args.owid_csv,
-            comtrade_fixture_dir=args.comtrade_fixture_dir,
-            out_dir=out_dir,
-            dotenv_path=args.dotenv_path,
-        )
+        if args.publish_only:
+            assemble_site(out_dir)
+            print(f"Seite assembliert: {out_dir} (vorhandene Daten unverändert)")
+        else:
+            build_project(
+                owid_csv=args.owid_csv,
+                comtrade_fixture_dir=args.comtrade_fixture_dir,
+                out_dir=out_dir,
+                dotenv_path=args.dotenv_path,
+            )
         if args.publish:
             publish_to_gh_pages(REPO_ROOT, out_dir)
             print("Veröffentlicht: gh-pages synchronisiert und gepusht.")
