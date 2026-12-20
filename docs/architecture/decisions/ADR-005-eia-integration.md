@@ -1,7 +1,8 @@
 # ADR-005: EIA-Integration mit Facet-Verifikation vor jedem Datenabruf
 
 **Status:** Akzeptiert, 2026-12-20
-**Dient:** FR-007, FR-008, FR-009, NFR-005, C-003, C-006, OQ-002
+**Date:** 2026-12-20
+**Requirements:** FR-007, FR-008, FR-009, NFR-005, C-003, C-006
 
 ## Kontext
 
@@ -11,7 +12,7 @@ Zwei Facet-Annahmen aus OQ-002 sind nicht verifiziert: die activityId für „Ex
 
 Der Build-Schritt verifiziert Facet-Werte vor jedem Datenabruf über die Facet-Route `GET /v2/international/data/facet/{facetId}/` gegen erwartete Werte aus benannten Konstanten (productId 5; activityId Imports und der angenommene Exports-Wert). Erst danach Datenabruf je Metrik mit Paging; Länderzuordnung über `iso_code`, Kosovo manuell aus `oilstats/config.py` (Glossar: Land). Gespeichert wird die Quelleinheit TBPD; die Anzeigeumrechnung folgt FR-008 mit den Glossar-Faktoren, ergänzt um den EIA-Jahresfaktor: Barrel/Jahr = TBPD × 1.000 × 365, Tonnen/Jahr = Barrel ÷ 7,33 — Annualwerte in TBPD sind Tagesdurchschnitte, 365 Tage ist die EIA-Konvention; die Faktoren werden wie OQ-003 auf der Seite ausgewiesen. Auslegung von FR-007 („im Build-Schritt … umgerechnet"): die Faktoren sind im Build-Schritt als Konstanten festgelegt und im Datenstand ausgewiesen; gespeichert wird die Quelleinheit (Glossar: Datenpunkt) — FR-008 rechnet ausdrücklich aus den Quelleinheiten um, eine Vor-Umrechnung im JSON widerspräche dem und verdoppelte die Slices.
 
-Kontrollierte Abbrüche (NFR-005), die Meldung nennt immer den zu prüfenden Facet-Wert und den curl zum Nachsehen: fehlender `EIA_API_KEY`; Facet-Wert fehlt in der Facet-Liste; Datenabfrage leer trotz gültigem Facet; HTTP 429 nach Retry mit Backoff; sonstiger HTTP-Fehler.
+Kontrollierte Abbrüche (NFR-005), die Meldung nennt immer den zu prüfenden Facet-Wert und den curl zum Nachsehen: fehlender `EIA_API_KEY` (im Live-Modus); Facet-Wert fehlt in der Facet-Liste; Datenabfrage leer trotz gültigem Facet; HTTP 429 nach Retry mit Backoff; sonstiger HTTP-Fehler.
 
 ## Konsequenzen
 

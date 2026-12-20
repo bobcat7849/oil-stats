@@ -22,4 +22,4 @@ Begriffe des Projekts «oil-stats». Anforderungen, Anwendungsfälle und Code be
 | Umrechnungsfaktor | Fest fixierter, auf der Seite ausgewiesener Faktor zur Anzeigeumrechnung: Ölmenge in Tonnen = TWh-Wert × 86.000 (entsprechend 1 Million Tonnen Öl ≈ 11,63 TWh); Barrel pro Jahr = Tonnen ÷ 7,33; Näherung, da der Heizwert von Rohöl schwankt (Nutzerentscheid OQ-003). | Konvertierungsfaktor |
 | Country-Picker | Bedienelement zum Suchen und Auswählen von 1 bis 10 Ländern und Regionen (FR-002). |  |
 | Build-Schritt | Kommando im Repo, das die OWIDCSV und die EIAAPI zu statischem JSON im veröfentlichten Verzeichnis aufbereitet (FR-009). |  |
-| Datenstand | Stand der zuletzt verarbeiteten Daten beider Quellen (OWIDDatensatz-Version bzw. EIAAbrufdatum), angezeigt auf jeder Seite (FR-010). |  |
+| Datenstand | Stand der zuletzt verarbeiteten Daten beider Quellen (OWID: Release-URL des Datensatzes plus Abrufdatum, ISO-8601; EIA: Abrufdatum, ISO-8601), angezeigt auf jeder Seite (FR-010). |  |

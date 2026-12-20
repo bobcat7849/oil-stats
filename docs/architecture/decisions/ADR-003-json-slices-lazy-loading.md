@@ -1,7 +1,8 @@
 # ADR-003: Ein JSON-Slice je Metrik, Lazy-Loading beim Metrikwechsel
 
 **Status:** Akzeptiert, 2026-12-20
-**Dient:** NFR-001, NFR-003, FR-001, FR-008, FR-009
+**Date:** 2026-12-20
+**Requirements:** FR-001, FR-004, FR-008, FR-009, NFR-001, NFR-003
 
 ## Kontext
 

@@ -1,7 +1,8 @@
 # ADR-001: Chart.js statt D3 für das Verlaufsdiagramm
 
 **Status:** Akzeptiert, 2026-12-20
-**Dient:** FR-004, NFR-001, NFR-002, NFR-004, C-005
+**Date:** 2026-12-20
+**Requirements:** FR-004, NFR-001, NFR-002, NFR-004, C-005
 
 ## Kontext
 

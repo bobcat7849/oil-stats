@@ -1,7 +1,8 @@
 # ADR-004: Veröfentlichtung über den gh-pages-Zweig
 
 **Status:** Akzeptiert, 2026-12-20
-**Dient:** C-001, FR-009, FR-010, Nicht-Ziel „kein CI-Refresh"
+**Date:** 2026-12-20
+**Requirements:** C-001, FR-009
 
 ## Kontext
 
