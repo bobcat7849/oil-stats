@@ -686,6 +686,87 @@ class T9ComtradeBuildTests(unittest.TestCase):
                 self.assertIn("2709", message)
                 self.assertIn("curl", message)
 
+    def test_T9_08b_timeout_backoff_dann_erfolg_und_abbruch(self) -> None:
+        countries = load_owid_from_path(OWID_FIXTURE).countries
+        # Variante a: Timeout auf den ersten beiden Zielläufen, Erfolg im
+        # dritten — derselbe Backoff wie bei 429 (live verifiziert im siebten
+        # Live-Build 2026-12-20: transienter Lese-Timeout).
+        for metric, code in FLOWS:
+            with self.subTest(flow=metric, variante="erfolg"):
+                calls: list[str] = []
+                sleeps: list[float] = []
+                target_seen: list[int] = []
+
+                def opener_retry(
+                    url: str,
+                    target_code: str = code,
+                    calls_list: list[str] = calls,
+                    seen: list[int] = target_seen,
+                ) -> bytes:
+                    calls_list.append(url)
+                    if _is_reference_url(url):
+                        return REPORTERS
+                    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+                    flow_code = query["flowCode"][0]
+                    if flow_code == target_code:
+                        seen.append(1)
+                        if len(seen) < 3:
+                            raise TimeoutError("timed out")
+                    return _flow_payload(flow_code, 2020)
+
+                out_bytes = fetch_comtrade(
+                    countries,
+                    years=[2020],
+                    api_key="test-key",
+                    opener=opener_retry,
+                    sleep=sleeps.append,
+                )
+                self.assertEqual(sleeps, [1.0, 2.0])
+                self.assertIsNotNone(out_bytes)
+
+        # Variante b: Timeout auf allen drei Zielläufen → kontrollierter
+        # Abbruch (Strukturklasse: transienter Transport, ADR-006-Muster).
+        for metric, code in FLOWS:
+            with self.subTest(flow=metric, variante="abbruch"):
+                calls: list[str] = []
+                sleeps: list[float] = []
+
+                def opener_timeout(
+                    url: str,
+                    target_code: str = code,
+                    calls_list: list[str] = calls,
+                ) -> bytes:
+                    calls_list.append(url)
+                    if _is_reference_url(url):
+                        return REPORTERS
+                    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+                    flow_code = query["flowCode"][0]
+                    if flow_code == target_code:
+                        raise TimeoutError("timed out")
+                    return _flow_payload(flow_code, 2020)
+
+                with self.assertRaises(BuildError) as ctx:
+                    fetch_comtrade(
+                        countries,
+                        years=[2020],
+                        api_key="test-key",
+                        opener=opener_timeout,
+                        sleep=sleeps.append,
+                    )
+                target_calls = []
+                for url in calls:
+                    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+                    if query.get("flowCode") == [code]:
+                        target_calls.append(url)
+                self.assertEqual(len(target_calls), 3)
+                self.assertEqual(sleeps, [1.0, 2.0])
+                message = str(ctx.exception)
+                self.assertIn("nicht erreichbar", message)
+                self.assertIn("Timeout", message)
+                self.assertIn("3", message)
+                self.assertIn(f"Flow {metric}", message)
+                self.assertIn("curl", message)
+
     def test_T9_09_fehlender_key_abbruch_ohne_request(self) -> None:
         countries = load_owid_from_path(OWID_FIXTURE).countries
         calls: list[str] = []

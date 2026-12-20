@@ -1,4 +1,4 @@
-"""Gemeinsame HTTP-Transport-Helfer: JSON-Decode und 429-Backoff."""
+"""Gemeinsame HTTP-Transport-Helfer: JSON-Decode, 429- und Timeout-Backoff."""
 
 from __future__ import annotations
 
@@ -21,6 +21,18 @@ def decode_json(
         raise BuildError(
             f"{source}-Antwort fehlerhaft ({context}): kein gültiges JSON ({exc}){suffix}"
         ) from exc
+
+
+def _is_transient(exc: BaseException) -> bool:
+    # Transiente Transportfehler: Timeout beim Lesen/Verbinden (live verifiziert
+    # im siebten Live-Build 2026-12-20, Lesezeit 60 s überschritten). HTTP 429
+    # und andere HTTP-Statuscodes laufen über den eigenen Pfad.
+    if isinstance(exc, TimeoutError):
+        return True
+    if isinstance(exc, urllib.error.URLError):
+        reason = exc.reason
+        return isinstance(reason, TimeoutError)
+    return False
 
 
 def retry_on_rate_limit(
@@ -46,6 +58,18 @@ def retry_on_rate_limit(
             raise BuildError(
                 f"{source}-API antwortet auch nach {max_attempts} Versuchen mit "
                 f"HTTP 429 (Rate-Limit). {hint}"
+            ) from exc
+        except (TimeoutError, urllib.error.URLError) as exc:
+            if not _is_transient(exc):
+                raise
+            if attempt < max_attempts - 1:
+                delay = backoff[min(attempt, len(backoff) - 1)]
+                sleep_fn = sleep or time.sleep
+                sleep_fn(delay)
+                continue
+            raise BuildError(
+                f"{source}-API nicht erreichbar auch nach {max_attempts} "
+                f"Versuchen (transienter Timeout). {hint}"
             ) from exc
     raise BuildError(
         f"{source}-API antwortet auch nach {max_attempts} Versuchen mit "
