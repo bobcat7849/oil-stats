@@ -1,6 +1,6 @@
 # ADR-001: Chart.js statt D3 für das Verlaufsdiagramm
 
-**Status:** Akzeptiert, 2026-12-20
+**Status:** Akzeptiert, 2026-12-20; ergänzt 2026-12-20 (OQ-007)
 **Date:** 2026-12-20
 **Requirements:** FR-004, NFR-001, NFR-002, NFR-004, C-005
 
@@ -17,3 +17,9 @@ Chart.js v4, vendiert als UMD-Datei neben der Seite (kein CDN — NFR-003, gleic
 - Kaum Diagramm-Eigencode; Achsen, Tooltip und Resize kommen aus der Konfiguration.
 - Akzeptierter Trade-off: Canvas-Inhalt ist für Screenreader nicht zugänglich (so die Chart.js-Dokumentation selbst). Kompensation genau wie von NFR-002 vorgesehen: `role="img"` plus `aria-label` auf dem Canvas und die Vergleichstabelle (FR-005) als zugängliche Fassung der Diagrammwerte. D3/SVG wäre nicht automatisch zugänglich und kostete ein Vielfaches an Code.
 - Die UMD-Datei ist nicht tree-shakbar (~40 KB gzip mehr als ein minimales D3-Subset). Akzeptiert, weil kein Bundler-Werkzeug gewünscht ist; eine ESM-Teilregistrierung bliebe als spätere Optimierung, ohne Verhaltensänderung.
+
+## Ergänzung 2026-12-20 (OQ-007): Vier synchronisierte Verlaufsdiagramme
+
+FR-004 neu verlangt vier übereinander gestapelte Liniendiagramme, je eines pro Metrik (Ölproduktion, Ölverbrauch, Ölimport, Ölexport), mit gemeinsamer Zeitraum- und Länderauswahl und Tooltip je Diagramm. Entscheidung: vier Chart.js-Instanzen aus der weiterhin vendierten UMD-Datei — ein Canvas je Metrik in fester Reihenfolge, je Diagramm eigener Achsentitel (Metrik + Anzeigeeinheit). Die Synchronisation ist Zustand, kein Ereignis-Mechanismus: Fenster, Auswahl und Einheit liegen als gemeinsamer Zustand (site/scripts/app.js) und werden bei jeder Änderung per `updateChart` auf alle vier Instanzen angewendet; die x-Achsen sind dadurch konstruktiv identisch — eine visuell gemeinsame Achse oder ein Achs-Sync ist nicht nötig, FR-004 verlangt je Diagramm eigene Achsen. Serienfarben: Zuordnung nach Auswahlreihenfolge über `SERIES_COLORS`, dasselbe Land trägt damit in allen vier Diagrammen dieselbe Farbe. Umfang bleibt Canvas-unkritisch: 4 Diagramme × höchstens 10 Serien × höchstens ~126 Punkte.
+
+Zugänglichkeits-Kompensation (NFR-002 neu): je Diagramm `role="img"` plus benanntem `aria-label` (Metrik, Einheit, Fenster, Auswahl) **und** eine je Diagramm vorhandene, visuell ausgeblendete Datentabelle; die Vergleichstabelle (FR-005) ist nicht mehr die einzige zugängliche Fassung der Diagrammwerte (korrigiert die frühere Konsequenz-Formulierung). Layout: vier eigene Diagramm-Paneele untereinander, Höhen responsiv über CSS (NFR-004, 320–1920 px).
