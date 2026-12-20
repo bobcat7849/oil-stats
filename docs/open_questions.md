@@ -20,10 +20,16 @@ Das bestätigte Repo github.com/owid/energy-data ist seit dem 2026-12-15 archivi
 
 **Element:** FR-007  
 **Raised by:** /requirements, 2026-12-20 (erneut geöffnet nach Engineer-Umsetzung T1–T8)  
-**Blocking:** Yes  
-**Status:** Open  
+**Blocking:** No  
+**Status:** Resolved  
 
-Bisheriger Stand (Produkteinhaber-Entscheid vom 2026-12-20): Öl-Außenhandel komplett über die Zweitquelle EIA International Data API (`https://api.eia.gov/v2/international/data`, frequency=annual, activityId «Imports» bzw. «Exports», productId «Petroleum and other liquids»). Aktueller Stand (Engineer-Recherche, 2026-12-20): Für activityId sind nur die Werte `1 Production`, `2 Consumption`, `3 Imports` und `5 Stocks, OECD` verifiziert — ein Wert `Exports` fehlt in der Facetliste. Die APIv2-Doku belegt, dass ungültige Facet-Werte keine Fehlermeldung, sondern leere Ergebnismengen liefern und FacetAbfragen auf ~5000 Zeilen begrenzt sind; die v1-Serienliste des EIA-Katalogs führt jedoch ExportSerien („Exports of Crude Oil and Petroleum Products by Destination"), d.h. Exports dürften unter bislang nicht verifizierten IDs/Produkten existieren. Optionen für den Produkteinhaber: (a) Exports über weitere Facetseiten bzw. andere productIdVarianten mit einem registrierten EIA-APIKey verifizieren, sobald das 429-RateLimit resettet ist; (b) Exports über eine dritte Quelle ergänzen (UN Comtrade, Warengruppe HS-Code 2709); (c) ExportMetrik MVP-seitig streichen und FR-007 auf nur Import einschränken. Empfehlung: erst (a) klären, sonst (b), sonst (c).
+**Assumed:** Öl-Außenhandel komplett über die Zweitquelle EIA International Data API (activityId «Imports» bzw. «Exports», productId «Petroleum and other liquids»).  
+
+**Answer:** Option (b): Öl-Import bleibt bei der EIA International Data API (activityId «3 – Imports», productId «5 – Petroleum and other liquids», TBPD); Öl-Export wechselt zu UN Comtrade (HS-Code 2709, nur Rohöl, kg, im Build-Schritt zu Tonnen umgerechnet — ADR-006).  
+**Answered by:** Produkteinhaber, 2026-12-20  
+**Resolved in:** FR-007, C-003, FR-009, ADR-006, OQ-005  
+
+Bisheriger Stand (Produkteinhaber-Entscheid vom 2026-12-20): Öl-Außenhandel komplett über die Zweitquelle EIA International Data API (`https://api.eia.gov/v2/international/data`, frequency=annual, activityId «Imports» bzw. «Exports», productId «Petroleum and other liquids»). Aktueller Stand (Engineer-Recherche, 2026-12-20): Für activityId sind nur die Werte `1 Production`, `2 Consumption`, `3 Imports` und `5 Stocks, OECD` verifiziert — ein Wert `Exports` fehlt in der Facetliste. Die APIv2-Doku belegt, dass ungültige Facet-Werte keine Fehlermeldung, sondern leere Ergebnismengen liefern und Facet-Abfragen auf ~5000 Zeilen begrenzt sind; die v1-Serienliste des EIA-Katalogs führt jedoch Export-Serien („Exports of Crude Oil and Petroleum Products by Destination"), d.h. Exports dürften unter bislang nicht verifizierten IDs/Produkten existieren. Optionen für den Produkteinhaber: (a) Exports über weitere Facet-Seiten bzw. andere productId-Varianten mit einem registrierten EIA-API-Key verifizieren, sobald das 429-Rate-Limit resettet ist; (b) Exports über eine dritte Quelle ergänzen (UN Comtrade, Warengruppe HS-Code 2709); (c) Export-Metrik MVP-seitig streichen und FR-007 auf nur Import einschränken. Empfehlung: erst (a) klären, sonst (b), sonst (c).
 
 ## OQ-003: Mit welchen festen Faktoren wird TWh in Tonnen und Barrel umgerechnet?
 
@@ -31,13 +37,13 @@ Bisheriger Stand (Produkteinhaber-Entscheid vom 2026-12-20): Öl-Außenhandel ko
 **Raised by:** /requirements, 2026-12-20  
 **Blocking:** No  
 **Status:** Resolved  
-**Assumed:** 1 Million Tonnen Öl ≈ 11,63 TWh (41,87 GJ/t) und 1 Tonne Öl ≈ 7,33 Barrel; Auswahl im Glossar fixiert, Anzeige auf der Seite ausgewisen.  
+**Assumed:** 1 Million Tonnen Öl ≈ 11,63 TWh (41,87 GJ/t) und 1 Tonne Öl ≈ 7,33 Barrel; Auswahl im Glossar fixiert, Anzeige auf der Seite ausgewiesen.  
 
-**Answer:** Bestätigt: 1 Million Tonnen Öl ≈ 11,63 TWh (entsprechend 41,87 GJ/t) und 1 Tonne Öl ≈ 7,33 Barrel; fest im Glossar fixiert, Anzeige auf der Seite ausgewisen.  
+**Answer:** Bestätigt: 1 Million Tonnen Öl ≈ 11,63 TWh (entsprechend 41,87 GJ/t) und 1 Tonne Öl ≈ 7,33 Barrel; fest im Glossar fixiert, Anzeige auf der Seite ausgewiesen.  
 **Answered by:** Produkteinhaber, 2026-12-20  
 **Resolved in:** FR-008, Glossary: Umrechnungsfaktor (docs/glossary.md)  
 
-Der OWIDDatensatz liefert alle Ölwerte in TWh; der Projektkurz verlangt die Anzeige in Tonnen bzw. Barrel. OWID dokummentiert keine öl-spezifische Rückrechnung (im Codebuch nur EJ → TWh mit 277,8), und der Heizwert von Rohöl schwankt je Sorte — jede Rückrechnung ist eine Näherung. Lesarten: (a) feste Durchschnittsfaktoren 11,63 TWh je Million Tonnen bzw. 7,33 Barrel je Tonne verwenden und auf der Seite ausweisen (empfohlen); (b) umgerechnete Werte nur im Tooltip zeigen; (c) sortenspezifische Dichtewerte je Land berücksichtigen — für das MVP überhöht. Empfehlung und Entscheidung: (a).
+Der OWID-Datensatz liefert alle Ölwerte in TWh; der Projektkurz verlangt die Anzeige in Tonnen bzw. Barrel. OWID dokumentiert keine öl-spezifische Rückrechnung (im Codebuch nur EJ → TWh mit 277,8), und der Heizwert von Rohöl schwankt je Sorte — jede Rückrechnung ist eine Näherung. Lesarten: (a) feste Durchschnittsfaktoren 11,63 TWh je Million Tonnen bzw. 7,33 Barrel je Tonne verwenden und auf der Seite ausweisen (empfohlen); (b) umgerechnete Werte nur im Tooltip zeigen; (c) sortenspezifische Dichtewerte je Land berücksichtigen — für das MVP überhöht. Empfehlung und Entscheidung: (a).
 
 ## OQ-004: Ländernamen auf Deutsch oder wie in der Quelle (Englisch)?
 
@@ -47,22 +53,31 @@ Der OWIDDatensatz liefert alle Ölwerte in TWh; der Projektkurz verlangt die Anz
 **Status:** Resolved  
 **Assumed:** Die Länder- und Regionsnamen erscheinen im MVP wie in der Quelle (Englisch, z. B. «Germany»).  
 
-**Answer:** Länder- und Regionsnamen erscheinen wie in der Quelle in Englsich — bewusst ohne Zuordnungstabelle (der Katalog enthält keine deutschen Namen); UI-Texte und Beschriftungen bleiben Deutsch (C-004).  
+**Answer:** Länder- und Regionsnamen erscheinen wie in der Quelle in Englisch — bewusst ohne Zuordnungstabelle (der Katalog enthält keine deutschen Namen); UI-Texte und Beschriftungen bleiben Deutsch (C-004).  
 **Answered by:** Produkteinhaber, 2026-12-20  
 **Resolved in:** FR-002 (docs/requirements.md), C-004  
 
-C-004 legt die UI-Sprache Deutsch fest; der OWIDDatensatz liefert Ländernamen nur auf Englisch. Lesarten: (a) Quellnamen unverändert zeigen — kein Zusatzaufwand, wirkt in einer deutschen UI unvollständig; (b) deutsche Namen per Zuordnungstabelle im BuildSchritt (~220 Einträge, z. B. «Germany» → «Deutschland») — Konsistenz mit der deutschen UI. Empfehlung war (b); der Produkteinhaber hat sich bewusst für (a) entschieden.
+C-004 legt die UI-Sprache Deutsch fest; der OWIDDatensatz liefert Ländernamen nur auf Englisch. Lesarten: (a) Quellnamen unverändert zeigen — kein Zusatzaufwand, wirkt in einer deutschen UI unvollständig; (b) deutsche Namen per Zuordnungstabelle im Build-Schritt (~220 Einträge, z. B. «Germany» → «Deutschland») — Konsistenz mit der deutschen UI. Empfehlung war (b); der Produkteinhaber hat sich bewusst für (a) entschieden.
 
 ## OQ-005: Mit welchen HS-Codes wird der Öl-Außenhandel abgedeckt?
 
 **Element:** FR-007  
-**Raised by:** /requirements, 2026-12-20(teilweise geklärt nach Implementierungs- und Verifikationsrunde)  
+**Raised by:** /requirements, 2026-12-20 (teilweise geklärt nach Implementierungs- und Verifikationsrunde)  
 **Blocking:** No  
 **Status:** Resolved  
-**Assumed:** Export-Metrik umfasst nur Rohöl (HS-Code 2709); die ergänzende Abdeckung um HS-Code 2710(raffinierte Produkte) wurde abgelehnt.  
+**Assumed:** Export-Metrik umfasst nur Rohöl (HS-Code 2709); die ergänzende Abdeckung um HS-Code 2710 (raffinierte Produkte) wurde abgelehnt.  
 
-**Answer:** Nur Rohöl (HS-Code 2709) als Export-Metrik; alternative ergänzende HS-2710-Abdeckung abgelehnt. Der Umfangsunterschied zur ImportMetrik (EIA «Petroleum and other liquids» = Rohöl + Produkte) wird im Footer/Quellenbereich der Seite ausgewiesen(siehe FR-010).  
+**Answer:** Nur Rohöl (HS-Code 2709) als Export-Metrik; alternative ergänzende HS-2710-Abdeckung abgelehnt. Der Umfangsunterschied zur Import-Metrik (EIA «Petroleum and other liquids» = Rohöl + Produkte) wird im Footer/Quellenbereich der Seite ausgewiesen (siehe FR-010).  
 **Answered by:** Produkteinhaber, 2026-12-20  
-**Resolved in:** FR-007, C-003, FR-009, FR-010, docs/glossary.md(Region)  
+**Resolved in:** FR-007, C-003, FR-009, FR-010, docs/glossary.md (Region)  
 
-Offener Punkt(NICHT blockierend): die exakte ComtradeEndpunktSyntax(ExportSerienAbruf, Reporting via) ist noch nicht verifiziert — die offiziellen DokuSeiten antworteten mit 404 bzw. leerem Inhalt; der Build wird sie beim ersten Ausführen automatisch prüfen und bei falscher Route abbrechen(analog ADR-005). Falls eine eigene OQNummer dafür nötig ist, wird OQ-006 eingerichtet.
+Offener Punkt (NICHT blockierend): die exakte Comtrade-Endpunkt-Syntax ist noch nicht verifiziert — die offiziellen Doku-Seiten antworteten mit 404 bzw. leerem Inhalt; der Build prüft sie beim ersten Ausführen automatisch und bricht bei falscher Route kontrolliert ab (analog ADR-005). Die unverifizierten Annahmen (all-Chunk ≤ 500 Reporter je Jahr, reporterISO-Belegung, Kosovo «XKX», Live-Route der Subscription-API) trägt OQ-006.
+
+## OQ-006: Welche Comtrade-Annahmen prüft der erste Live-Build?
+
+**Element:** FR-009  
+**Raised by:** /requirements, 2026-12-20 (nach ADR-006 und Spec-Review Runde 2)  
+**Blocking:** No  
+**Status:** Open  
+
+ADR-006 legt den Export-Abruf fest (HS-Code 2709, je Jahr `reporterCode=all`, `period`, `partnerCode=0`, `flowCode=X`, Subscription-Route `https://comtradeapi.un.org/data/v1/get/C/A/HS` mit `COMTRADE_SUBSCRIPTION_KEY`). Vier Annahmen sind noch nicht live verifiziert; der erste Live-Build prüft sie und bricht bei Abweichung kontrolliert ab (NFR-005, analog ADR-005): (1) `reporterCode=all` liefert je Jahr alle Reporter in einem Chunk unter der 500er-Grenze; (2) `reporterISO` ist je Zeile mit dem ISO-3-Code belegt (Zuordnung gegen den OWID-`iso_code`); (3) Kosovo ist als Reporter greifbar (Reportercode 383, erwartetes `reporterISO` «XKX», Konstante in oilstats/config.py); (4) die Live-Route der Subscription-API antwortet mit den erwarteten Feldern (`refYear`, `reporterISO`, `netWgt`, `isAggregate`). Die Korrektur ist im Abbruchsfall je ein Konstanten-Eintrag plus erneuter Build (ADR-006).

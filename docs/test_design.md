@@ -95,6 +95,10 @@ Konvention: Jeder Test trägt die Task-ID im Namen (`test_T1_...`).
 | TD-T6-08 metadata führt Facet-Werte und Abrufdatum | L1 | Normaler Fixtur-Lauf | `metadata.json` enthält verwendete `productId`/`activityId`-Werte und EIA-Abrufdatum | FR-010, ADR-005 |
 | TD-T6-09 Drei Metriken im UI; vier erst nach T9 | L2 | publish aus OWID+EIA-Fixtures; alle drei Tabs durch | Drei Metriken (Ölproduktion, Ölverbrauch, Ölimport) im UI; Import lädt lazy (Muster wie TD-T2-02), Diagramm zeigt TBPD-Serie, Achse mit Einheit; **der vollständige vier-Metriken-UI-Zustand wird erst mit T9 erreicht und dort von TD-T9-11 abgedeckt** (`export.json`, vierte Metrik Ölexport) | FR-007, FR-001 |
 | TD-T6-10 Einheiten für TBPD | L2 | nach T4-Muster | Barrel/Jahr = TBPD × 365.000; Tonnen = ÷ 7,33; Anzeige konsistent in Achse, Tooltip, Tabelle | FR-008, ADR-005 |
+| TD-T6-11 Statischer Scan: kein Key im Repo | L1 | Repo-Dateien (ohne `.git`/`publish`/`node_modules`) und `publish/` nach hartcodierten Keys und gesetzten Key-Werten durchsuchen; `.gitignore` auf `.env` prüfen | kein Key-Muster und kein Key-Wert in committeten Dateien oder `publish/`; `.env` ist ignoriert; `EIA_API_KEY` und `COMTRADE_SUBSCRIPTION_KEY` werden aus der Umgebung gelesen | C-006 |
+| TD-T6-12 `.env` lädt Key, Umgebungsvariable hat Vorrang | L1 | `.env` mit `COMTRADE_SUBSCRIPTION_KEY` und `EIA_API_KEY`; einmal ohne Umgebungsvariable, einmal mit gesetztem `EIA_API_KEY` | Key aus `.env` wird geladen; eine bereits gesetzte Umgebungsvariable bleibt unverändert (Vorrang) | C-006 |
+| TD-T6-13 Fehlende `.env` ist kein Fehler | L1 | `load_dotenv` auf einen nicht existierenden Pfad | kein Fehler, keine Variable gesetzt | C-006 |
+| TD-T6-14 `.env`-Key landet nie in `publish/` | L1 | `build_project` mit `dotenv_path` auf temporäre `.env` mit Key und Live-Comtrade-Opener; Ausgabeverzeichnis scannen | Key wird für den Abruf genutzt; `.env` fehlt im Ausgabeverzeichnis, keine Ausgabedatei enthält den Key | C-006, NFR-003 |
 
 ## 6a. T9 — Comtrade-Integration: Ölexport
 
@@ -161,7 +165,7 @@ Konvention: Jeder Test trägt die Task-ID im Namen (`test_T1_...`).
 | C-003 | Drei Quellen: EIA-Importe TD-T6-01/05, Comtrade-Exporte TD-T9-01/10; keine vierte Quelle im Request-Log, TD-T1-08 |
 | C-004 | TD-T1-07/08, TD-T4-03/07 |
 | C-005 | TD-T7-06 |
-| C-006 | TD-T6-05 (EIA_API_KEY), TD-T9-05 (COMTRADE_SUBSCRIPTION_KEY); zusätzlich Statischer Scan (L1) analog TD-T6-05: Key-Muster aus `EIA_API_KEY` und `COMTRADE_SUBSCRIPTION_KEY` erscheinen in keinem committeten File; die Tests lesen die Keys nur aus der Umgebungsvariablen |
+| C-006 | TD-T6-05 (EIA_API_KEY), TD-T9-05 (COMTRADE_SUBSCRIPTION_KEY), TD-T6-12/13/14 (`.env`: Laden, Vorrang, nie in `publish/`); zusätzlich statischer Scan TD-T6-11: Key-Muster aus `EIA_API_KEY` und `COMTRADE_SUBSCRIPTION_KEY` erscheinen in keinem committeten File; die Tests lesen die Keys nur aus der Umgebungsvariable bzw. einer temporären `.env` |
 
 ## 10. Grenzen des Tests (nicht beobachtbar oder nicht vollständig honorierbar)
 

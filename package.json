@@ -1,0 +1,13 @@
+{
+  "name": "oil-stats-tests",
+  "private": true,
+  "type": "module",
+  "description": "L2/L3-Browser-Tests (Playwright, axe-core) für oil-stats.",
+  "scripts": {
+    "test:l2": "node --test --test-concurrency=1 tests/l2/*.test.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "playwright": "1.66.0"
+  }
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Öl-Statistiken pro Land</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="lib/chart.umd.min.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <header class="site-header">
+    <h1>Öl-Statistiken pro Land</h1>
+    <p class="lead">Ölproduktion, Ölverbrauch, Ölimport und Ölexport je Land und Region im zeitlichen Verlauf.</p>
+  </header>
+
+  <main id="main">
+    <section class="panel" aria-labelledby="metric-heading">
+      <h2 id="metric-heading">Metrik</h2>
+      <div class="metric-tabs" role="group" aria-label="Metrik wählen">
+        <button type="button" class="metric-tab" data-metric="production" aria-pressed="true">Ölproduktion</button>
+        <button type="button" class="metric-tab" data-metric="consumption" aria-pressed="false">Ölverbrauch</button>
+        <button type="button" class="metric-tab" data-metric="import" aria-pressed="false">Ölimport</button>
+        <button type="button" class="metric-tab" data-metric="export" aria-pressed="false">Ölexport</button>
+      </div>
+      <p id="app-status" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="controls-grid">
+      <section class="panel" aria-labelledby="picker-heading">
+        <h2 id="picker-heading">Länder und Regionen</h2>
+        <div class="field">
+          <label for="country-search">Suche</label>
+          <input id="country-search" type="search" autocomplete="off" placeholder="Land oder Region suchen">
+        </div>
+        <p class="hint">1 bis 10 Länder oder Regionen auswählen. Regionen sind als „Region“ gekennzeichnet.</p>
+        <p id="picker-message" class="message" role="status" aria-live="polite"></p>
+        <h3>Ausgewählt</h3>
+        <ul id="selected-countries" class="selected-list" aria-label="Ausgewählte Länder und Regionen"></ul>
+        <h3>Verfügbar</h3>
+        <ul id="country-results" class="country-results" aria-label="Länder und Regionen"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="period-heading">
+        <h2 id="period-heading">Zeitraum und Anzeige</h2>
+        <div class="period-fields">
+          <div class="field">
+            <label for="start-year">Startjahr</label>
+            <input id="start-year" type="number" inputmode="numeric" step="1" aria-describedby="period-error">
+          </div>
+          <div class="field">
+            <label for="end-year">Endjahr</label>
+            <input id="end-year" type="number" inputmode="numeric" step="1" aria-describedby="period-error">
+          </div>
+        </div>
+        <p id="period-error" class="error-message" role="alert" hidden></p>
+
+        <fieldset class="unit-fieldset">
+          <legend>Anzeigeeinheit</legend>
+          <label class="radio-label"><input type="radio" name="unit" value="tonnes" checked> Tonnen pro Jahr</label>
+          <label class="radio-label"><input type="radio" name="unit" value="barrels"> Barrel pro Jahr</label>
+          <p id="unit-factors" class="factors"></p>
+        </fieldset>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="chart-heading">
+      <h2 id="chart-heading">Verlauf</h2>
+      <div class="chart-container">
+        <canvas id="chart" role="img" aria-label="Liniendiagramm der Öl-Statistiken"></canvas>
+      </div>
+      <p id="chart-empty" class="hint" hidden>Keine Daten für die gewählte Auswahl im Zeitraum.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="table-heading">
+      <div class="section-head">
+        <h2 id="table-heading">Vergleichstabelle</h2>
+        <div class="field inline-field">
+          <label for="year-select">Jahr</label>
+          <select id="year-select"></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="comparison-table">
+          <caption id="table-caption">Vergleichstabelle</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rang</th>
+              <th scope="col">Land bzw. Region</th>
+              <th scope="col" id="value-header" aria-sort="descending">
+                <button id="sort-value" type="button" class="sort-button">
+                  <span id="sort-label">Wert</span>
+                  <span id="sort-indicator" aria-hidden="true">▼</span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="comparison-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="top10-heading">
+      <h2 id="top10-heading">Top-10-Länder</h2>
+      <p id="top10-caption" class="hint"></p>
+      <ol id="top10-list" class="top10-list"></ol>
+    </section>
+  </main>
+
+  <footer id="sources" class="site-footer">
+    <h2>Quellen und Datenstand</h2>
+    <p>Datenquelle: <a id="link-owid" href="https://catalog.ourworldindata.org/energy/owid_energy/">Our World in Data</a>, <a id="link-license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, mit Unterquellen.</p>
+    <p>Ölimport: <a id="link-eia" href="https://www.eia.gov/opendata/">U.S. Energy Information Administration (EIA) — International Data API</a>.</p>
+    <p>Ölexport: <a id="link-comtrade" href="https://comtradeplus.un.org">UN Comtrade</a>, <a id="link-comtrade-license" href="https://comtradeplus.un.org/TermsOfUse">UN Comtrade Terms of Use</a>.</p>
+    <p id="scope-note">Umfang: Ölexport umfasst nur Rohöl (HS-Code 2709); Ölimporte umfassen Rohöl und Ölprodukte.</p>
+    <p id="data-stand">Datenstand OWID: <span id="owid-retrieved"></span> (<a id="owid-release" href="https://catalog.ourworldindata.org/energy/owid_energy/">Release</a>) · Datenstand EIA: <span id="eia-retrieved"></span> · Datenstand UN Comtrade: <span id="comtrade-retrieved"></span></p>
+  </footer>
+
+  <script type="module" src="scripts/app.js"></script>
+</body>
+</html>
